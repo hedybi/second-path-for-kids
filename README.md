@@ -13,9 +13,9 @@ Second Path helps families observe how learning happens through everyday activit
 | Tool | What it offers | Website entry | Local build |
 | --- | --- | --- | --- |
 | **Learning to Learn** | Family activity cases, one flexible observation template, individual reports and a cumulative learner summary | [Open Learning to Learn](https://hedybi.github.io/second-path-for-kids/) | `dist/index.html`; `dist/studio.html` contains the same version |
-| **Maths & English** | Mathematics and English skill maps, separate provisional Shanghai comparisons, and a contents-level BNU junior-secondary maths comparison | [Open Maths & English](https://hedybi.github.io/second-path-for-kids/subject-maps.html) | `dist/subject-maps.html` |
+| **Maths & English** | Mathematics and English skill maps, separate provisional Shanghai comparisons, a BNU junior-secondary maths comparison, and linked English grammar practice | [Open Maths & English](https://hedybi.github.io/second-path-for-kids/subject-maps.html) | `subject-maps.html` |
 
-These are the intended website entry points. Availability depends on the GitHub Pages publishing directory and deployment result. Updating this README does not upload or deploy the pages.
+The repository root keeps both `index.html` and `subject-maps.html`, so the two public pages can coexist. Updating this README does not upload or deploy the pages.
 
 **The maths game is a separate prototype and is excluded from the Maths & English map release.** Its local file is `dist/math-play.html`; see its description below.
 
@@ -60,17 +60,30 @@ The standalone map page contains five tabs:
 
 The page supports English and Chinese, search and filters, topic descriptions, prerequisite relationships and original references. Chinese content includes adaptations; original English references remain available. In the BNU comparison tab, switch between **BNU textbook → Marble** and **Marble → BNU textbook**, then search in either language or filter by one of six volumes and reference status. The comparison covers six 2024-revised Grade 7–9 books, 37 chapters and 127 contents headings; 28 headings have 30 curated links to 23 Marble topics. This is a contents-level index, not a full skill-by-skill decomposition. The source headings come from public third-party contents pages; check the printed book actually used. The [Ministry of Education's 2024 textbook list](https://www.moe.gov.cn/srcsite/A26/s8001/202408/W020240805496325238752.pdf) and [2022 mathematics curriculum-standard notice](https://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html?fromColId=204) provide official context. Curated links are editorial navigation aids, not official equivalences, prerequisites or evidence of full coverage. An unmapped heading or Marble topic is unresolved, not proof of a missing skill. The Shanghai-comparison tabs remain separate. The map page does not collect learner records or include the maths game.
 
+### English grammar practice
+
+Open the **English** tab and choose either activity under **Interactive games**. Each activity uses Chinese explanations, English examples, five short lessons and 12 practice questions. Hints and retries lead to new examples on the same topic.
+
+| Activity | Try it together |
+| --- | --- |
+| [Yes/No & Wh-Questions](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/question-words.html) | Ask *Is the rabbit in the garden?* and *Where is the rabbit?* Which one needs a place as the answer? |
+| [Complete Sentences & Punctuation](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/sentence-punctuation.html) | Compare *The puppy* with *The puppy runs.* Try splitting two sentences, capitalizing the first word and choosing between `.`, `?` and `!`. |
+
+Search in either interface language using **一般疑问句**, **特殊疑问句**, **什么是句子** or **标点符号**. The [seven Grammar Adventures modules](skills/grammar-adventures/README.md) and the [separate subject–verb agreement game](skills/subject-verb-agreement/README.md) are original Second Path activities. They link to the existing 286 English topics. Completion records practice only.
+
+### Comparison coverage
+
 The current comparison data contains 15 selected textbook and teaching evidence records, 19 detailed comparisons and 6 policy comparisons. In mathematics, 95 topics have selected content-evidence associations and 408 remain unassociated; the English counts are 71 and 215. **These are editorial association counts, not measures of Shanghai textbook coverage or missing curriculum content.**
 
 Nine mathematics topics have a Marble reference starting age of 13; the other 494 start at 12 or below. All 286 English topics start at 12 or below. These ages are not directly converted into Shanghai grades. Some findings based on an early national mathematics curriculum PDF still require checking against the corrected edition and original Shanghai textbooks.
 
-See the [Maths & English module README](subject-maps/README.md) for source data, Chinese adaptations and comparison maintenance details.
+The published map uses the [source topics](source.json), [Chinese reading guides](zh.json) and [comparison records](audit.json).
 
 ## Child-friendly edition: Discovery Club
 
 A separate, bright interface for the same 503 mathematics and 286 English topics is available locally at `deliverables/kids-maps.html` (also `dist/kids-maps.html`). It includes domain islands, bilingual search, original references and prerequisite links, with no Shanghai comparisons or games.
 
-Children can keep a local stamp book using “Want to try,” “Exploring,” and “Can explain it,” with an optional note per topic and JSON backup import/export. Stamps record personal exploration, not measured mastery; there are no daily streaks. This edition has not been deployed. See the [Discovery Club module README](kids-maps/README.md) for use, storage limits and build instructions.
+Children can keep a local stamp book using “Want to try,” “Exploring,” and “Can explain it,” with an optional note per topic and JSON backup import/export. Stamps record personal exploration, not measured mastery; there are no daily streaks. This edition has not been deployed.
 
 ## Separate prototype: Maths Adventures
 
@@ -80,9 +93,9 @@ Five challenges cover budgets, perimeter, equivalent fractions, equal-step patte
 
 A separate “Parent observation guide” tab within the prototype covers the 8 nodes linked to the challenges. It provides observable evidence (`evidence`), assessment questions (`assessmentPrompt`), all 16 direct prerequisite relationships and their reasons, and relevant domain summaries and curriculum associations. Chinese adaptations and upstream originals remain separate.
 
-Completion states describe the current attempt and whether support was used. There are no rankings, age norms or overall mastery percentages. Records are stored in the browser and can be downloaded as text. See the [Maths Adventures module README](math-play/README.md).
+Completion states describe the current attempt and whether support was used. There are no rankings, age norms or overall mastery percentages. Records are stored in the browser and can be downloaded as text.
 
-## Files: pages, source code and documentation
+## Project files
 
 **One repository can host both main tools. Two website addresses do not require two repositories.** Each tool has its own HTML entry point, with one overview `README.md` at the repository root.
 
@@ -91,16 +104,12 @@ Completion states describe the current attempt and whether support was used. The
 | `README.md` | Project navigation, tool descriptions, source limitations and usage instructions |
 | `templates/studio.html` | Editable HTML template for Learning to Learn |
 | `dist/studio.js`, `dist/content.js`, `dist/reports.js`, `dist/learning-map.js`, `dist/studio.css`, `dist/data/` | Editable Learning to Learn code, styles and data; these currently live in `dist/`, so do not delete that entire directory as a build cache |
-| `subject-maps/` | Maths & English source code, data, translations and module documentation, including `bnu2024.json`, `app.js`, `audit.js`, `audit.css` and `audit-data.py` |
-| `math-play/` | Source code, data and module documentation for the separate maths-game prototype |
-| Root-level `build-*.py` and `make-offline.py` | Scripts that generate the standalone pages |
-| Root-level `check-*.mjs` | Data and program checks |
-| `dist/index.html`, `dist/studio.html`, `dist/subject-maps.html`, `dist/kids-maps.html`, `dist/math-play.html` | Generated pages that can be opened directly in a browser; the child-friendly map and maths game are separate editions/prototypes |
-| Root-level `subject-maps.html` | Mirror of the generated Maths & English map for branch-root Pages publishing; preserve the homepage `index.html` |
-| `deliverables/` | Delivery or upload copies; older release packages may lag behind the current source |
+| `subject-maps.html` | The public Maths & English map |
+| `page.html`, `style.css`, `app.js`, `source.json`, `zh.json` | Map template, presentation, topic data and translations |
+| `shanghai.*`, `audit.*`, `bnu2024.json` | Shanghai and BNU comparison sources |
+| `skills/grammar-adventures/` | Editable lessons, generated practice pages and documentation |
+| `build-subject-maps.py`, `check-subject-maps.mjs` | Build and check the public map |
 | `LICENSE`, `NOTICE.md` | Code licensing and attribution for data and content |
-
-If map files such as `app.js`, `audit.js` or `audit-data.py` appear at the repository root, module files may have been flattened during upload. The table describes the structure required by the build scripts. **Updating the README does not move these files.** When organizing the repository, verify their contents and restore them to `subject-maps/`. Keep the module README inside its module directory instead of using it to replace this project overview.
 
 Each standalone HTML file embeds its required styles, scripts and data, so publishing that page does not require a separate `audit.js` or similar runtime file. For open-source maintenance, retain the editable source, data, build scripts and license files so others can inspect, modify and rebuild the project.
 
@@ -108,7 +117,7 @@ Each standalone HTML file embeds its required styles, scripts and data, so publi
 
 Open a generated HTML file directly in a browser. No server installation, database or AI API key is required. Source links and GitHub feedback require internet access.
 
-Development requires Python 3 and Node.js; the existing workflow uses Node.js 24. Run the following commands from the repository root with the source directory structure described above.
+Use Python 3 and Node.js to build and check the maps. Run the following commands from the repository root.
 
 ### Learning to Learn
 
@@ -124,46 +133,27 @@ Outputs: `dist/index.html`, `dist/studio.html` and `deliverables/一起长大.ht
 ### Maths & English maps
 
 ```sh
-python3 subject-maps/shanghai-data.py
-python3 subject-maps/audit-data.py
 python3 build-subject-maps.py
 node check-subject-maps.mjs
+node skills/grammar-adventures/verify.cjs
 ```
 
-Outputs: `dist/subject-maps.html` and `deliverables/subject-maps.html`. Interface-only changes do not require regenerating the Shanghai and comparison data. For source updates, edit the relevant data-generation scripts first.
+The public repository keeps the map sources and generated `subject-maps.html` at the root. The build also supports a local checkout with map sources under `subject-maps/`. In that layout the build writes additional copies to `dist/` and `deliverables/`.
 
-### Separate maths-game prototype
-
-```sh
-python3 math-play/data.py
-python3 math-play/guide-data.py
-python3 build-math-play.py
-node check-math-play.mjs
-```
-
-Outputs: `dist/math-play.html` and `deliverables/math-play.html`. Some checks also use the existing Maths & English build, so build the maps first.
-
-After source changes, rebuild and update the generated HTML. Data and program checks do not replace browser visual review or establish that the Shanghai research is complete or the activities are validated assessments.
+If you change a lesson, follow the [grammar build instructions](skills/grammar-adventures/README.md#maintain) to regenerate the shared game, standalone pages, guides and question bank together. Opening the prebuilt activities requires only a browser.
 
 ## Publishing and updating GitHub Pages
 
-First check the publishing method under **Settings → Pages**. GitHub supports publishing from a branch's root or `docs/` directory, or through GitHub Actions. See the [official GitHub publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+The current repository contains `index.html` and `subject-maps.html` at its root; these back the two public entry points above. To update the Maths & English page, replace the root `subject-maps.html` with the latest generated file and keep `index.html` unchanged. The linked grammar mini-courses are published under `skills/grammar-adventures/`; update the generated lesson pages there along with their editable sources when changing a lesson. Do not upload the whole local `dist/` folder just to update the map.
 
-The current [Pages workflow](.github/workflows/pages.yml) publishes the entire `dist/` directory from GitHub Actions. It rebuilds Learning to Learn but does not rebuild the Maths & English page. To keep the map current, run the map build and checks below, then update `dist/subject-maps.html` in the repository. Also keep a root-level `subject-maps.html` copy: it is used if Pages is configured to publish from the `main` branch root, and it is easy to open from the repository. **Do not upload the whole local `dist/` folder just to update the map.**
+| Repository file | Public page |
+| --- | --- |
+| `index.html` | [Learning to Learn](https://hedybi.github.io/second-path-for-kids/) |
+| `subject-maps.html` | [Maths & English](https://hedybi.github.io/second-path-for-kids/subject-maps.html) |
+| `skills/grammar-adventures/question-words.html` | [Yes/No & Wh-Questions](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/question-words.html) |
+| `skills/grammar-adventures/sentence-punctuation.html` | [Complete Sentences & Punctuation](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/sentence-punctuation.html) |
 
-The two public entry points should be:
-
-| Local file | Name at the repository root | Destination |
-| --- | --- | --- |
-| `dist/index.html` | `dist/index.html` for the current Actions workflow; `index.html` if publishing from the branch root | [Learning to Learn](https://hedybi.github.io/second-path-for-kids/) |
-| `dist/subject-maps.html` | `dist/subject-maps.html` for the current Actions workflow, plus a root-level `subject-maps.html` copy | [Maths & English](https://hedybi.github.io/second-path-for-kids/subject-maps.html) |
-| This README | `README.md` | GitHub repository overview |
-
-**Do not rename `subject-maps.html` to `index.html` and overwrite the Learning to Learn entry point.** Both pages can coexist at the URLs above. Use the latest generated `dist/subject-maps.html`; older copies under `deliverables/` may not include recent changes.
-
-The workflow publishes every file already present in the repository's `dist/` directory. Updating only `subject-maps.html` will leave other pages untouched, but any other tracked HTML in `dist/` may also be publicly reachable. The separate maths-game prototype and child-friendly edition are not part of the Maths & English map page.
-
-Confirm the Pages deployment result and open both actual pages after updating. A green check beside a commit alone does not confirm that every entry point works correctly.
+The single-page Maths & English HTML embeds its own map data, styles and scripts; those are not needed just to run that file. Keep the editable map source and grammar activity sources in the repository for open-source maintenance and rebuilding. Check the live pages after committing. A successful commit alone does not confirm that every page has finished publishing.
 
 ## Frequently asked questions
 

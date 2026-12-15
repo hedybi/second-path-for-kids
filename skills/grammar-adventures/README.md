@@ -1,6 +1,6 @@
 # Grammar Adventures
 
-Six ready-to-play English grammar modules for **Second Path**, with Chinese explanations and simple English examples.
+Seven ready-to-play English grammar modules for **Second Path**, with Chinese explanations and simple English examples.
 
 **[Play in your browser](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/game.html)** · [Teaching skill](SKILL.md) · [Original subject–verb agreement guide](../subject-verb-agreement/README.md)
 
@@ -10,14 +10,20 @@ Use a module’s **Play** link to open it directly, or choose a module in the sh
 
 | Module | Reference ages | Play |
 | --- | --- | --- |
-| [Question Words & Questions](question-words.md) | 5–6 | [Play](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/question-words.html) |
+| [Yes/No & Wh-Questions](question-words.md) | 5–6 | [Play](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/question-words.html) |
+| [Complete Sentences & Punctuation](sentence-punctuation.md) | 5–8 | [Play](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/sentence-punctuation.html) |
 | [Agreement in Sentences](sentence-agreement.md) | 8–10 | [Play](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/sentence-agreement.html) |
 | [Plurals & Possessives](plurals-and-possessives.md) | 8–9 | [Play](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/plurals-and-possessives.html) |
 | [Simple Past, Present & Future](simple-tenses.md) | 8–9 | [Play](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/simple-tenses.html) |
 | [Standard English Verb Forms](standard-verb-forms.md) | 8–9 | [Play](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/standard-verb-forms.html) |
 | [Progressive Tenses](progressive-tenses.md) | 9–10 | [Play](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/progressive-tenses.html) |
 
-Ages are approximate map labels, not deadlines. Completion is practice evidence, not a mastery assessment.
+The age labels are suggestions. The sentence lesson combines several map topics, including Building sentences and Starting and Ending Sentences. Practice results describe this attempt only.
+
+### Two ways to start
+
+- **Questions**. Compare *Is the rabbit in the garden?* with *Where is the rabbit?* Try a yes/no answer, then give a place. The review bank contains 11 new questions.
+- **Sentences**. Compare *The puppy* with *The puppy runs.* Then ask why *Run!* works as a command. Try writing two sentences with capitals and end marks. The review bank contains 9 new questions.
 
 ## Use with your AI
 
@@ -35,4 +41,4 @@ Download **[game.html](game.html)** using GitHub's **Download raw file** control
 
 Edit `content.py`, `template.html` and `engine.js`; rebuild with `python3 build.py --renderer /path/to/visualize/scripts/render.py`, then run `node verify.cjs` in the output folder. The renderer belongs to the Codex visualize skill; it is not bundled here. Prebuilt play does not require it. `lessons.json` records the full generated question bank.
 
-Map IDs and reference ages come from [Marble Skill Taxonomy v1](https://github.com/withmarbleapp/os-taxonomy), © Generative Spark, Inc. (Marble), under ODbL 1.0 for database material and CC BY-SA 4.0 for source learning content. These are original supplementary activities, not official Marble assessments. See the repository [license](../../LICENSE) and [notice](../../NOTICE.md).
+Map IDs and the topics used to suggest practice ages come from [Marble Skill Taxonomy v1](https://github.com/withmarbleapp/os-taxonomy), © Generative Spark, Inc. (Marble), under ODbL 1.0 for database material and CC BY-SA 4.0 for source learning content. These are original supplementary activities, not official Marble assessments. See the repository [license](../../LICENSE) and [notice](../../NOTICE.md).

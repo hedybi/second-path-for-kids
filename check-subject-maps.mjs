@@ -4,8 +4,11 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
-const data=JSON.parse(fs.readFileSync('subject-maps/source.json','utf8'));
-const zh=JSON.parse(fs.readFileSync('subject-maps/zh.json','utf8')).topics;
+const mapSource=fs.existsSync('subject-maps/source.json')?'subject-maps':'.';
+const readMap=name=>JSON.parse(fs.readFileSync(path.join(mapSource,name),'utf8'));
+const data=readMap('source.json');
+const bnu=readMap('bnu2024.json');
+const zh=readMap('zh.json').topics;
 assert.deepEqual(Object.keys(zh).sort(),data.topics.map(n=>n.id).sort());
 for(const n of data.topics){
  assert.equal(zh[n.id].sourceName,n.name);
@@ -32,6 +35,11 @@ for(const e of data.dependencies){
  assert(['hard','soft'].includes(e.strength));assert(e.reason);
  const key=e.prerequisiteId+'>'+e.topicId;assert(!uniqueEdges.has(key));uniqueEdges.add(key);
 }
+const bnuItems=bnu.books.flatMap(book=>book.chapters.flatMap(chapter=>chapter.items));
+assert.equal(bnu.books.length,6);
+assert.equal(bnu.books.flatMap(book=>book.chapters).length,37);
+assert.equal(bnuItems.length,127);
+for(const book of bnu.books){assert(book.source.startsWith('https://'));for(const chapter of book.chapters){assert(chapter.zh&&chapter.en);for(const item of chapter.items){assert(item[0]&&item[1]);for(const id of item[2]||[])assert.equal(byId.get(id)?.subject,'Mathematics',`BNU cross-reference must resolve to a Marble mathematics topic: ${id}`);}}}
 const visiting=new Set(),done=new Set();
 function visit(id){assert(!visiting.has(id),'Prerequisites must form a DAG');if(done.has(id))return;visiting.add(id);for(const e of data.dependencies.filter(e=>e.topicId===id))visit(e.prerequisiteId);visiting.delete(id);done.add(id);}
 for(const n of data.topics)visit(n.id);
@@ -41,10 +49,15 @@ for(const subject of ['Mathematics','English']){
  for(const domain of new Set(nodes.map(n=>n.domain)))for(const age of new Set(nodes.map(n=>n.ageRangeStart)))placed.push(...nodes.filter(n=>n.domain===domain&&n.ageRangeStart===age));
  assert.equal(placed.length,nodes.length);assert.equal(new Set(placed.map(n=>n.id)).size,nodes.length);
 }
-const html=fs.readFileSync('deliverables/subject-maps.html','utf8');
-assert.equal(html,fs.readFileSync('dist/subject-maps.html','utf8'));
-assert.equal((html.split("<script")[0].match(/role="tab"/g)||[]).length,4);
+const html=fs.readFileSync('subject-maps.html','utf8');
+if(mapSource!=='.'){
+ assert.equal(html,fs.readFileSync('deliverables/subject-maps.html','utf8'));
+ assert.equal(html,fs.readFileSync('dist/subject-maps.html','utf8'));
+}
+assert(html.includes(fs.readFileSync(path.join(mapSource,'app.js'),'utf8')), 'Published map must use the current app.js');
+assert.equal((html.split("<script")[0].match(/role="tab"/g)||[]).length,5);
 assert.deepEqual(JSON.parse(html.match(/<script id="mapData" type="application\/json">([\s\S]*?)<\/script>/)[1]),{...data,zh});
+assert.deepEqual(JSON.parse(html.match(/<script id="bnuData" type="application\/json">([\s\S]*?)<\/script>/)[1]),bnu);
 const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 const tmp=path.join(os.tmpdir(),'second-path-subject-map-check.mjs');fs.writeFileSync(tmp,script);execFileSync(process.execPath,['--check',tmp]);
 assert(!/<script[^>]+src=/.test(html));assert(!/<link[^>]+rel="stylesheet"/.test(html));
@@ -54,18 +67,20 @@ const elements=new Map();
 function element(dataset={}){return {dataset,attributes:{},listeners:{},textContent:'',innerHTML:'',value:'',style:{},classList:{toggle(){}},setAttribute(k,v){this.attributes[k]=v;},addEventListener(k,fn){const previous=this.listeners[k];this.listeners[k]=e=>{previous?.(e);fn(e);};},click(){this.listeners.click?.({target:this});},querySelectorAll(){return [];},querySelector(s){return get(s);},scrollTo(){},scrollIntoView(){},focus(){}};}
 const tabs=['Mathematics','English'].map(subject=>element({subject}));
 const compareTabs=['Mathematics','English'].map(subject=>element({compare:subject}));
-const comparison=JSON.parse(fs.readFileSync('subject-maps/shanghai.json','utf8'));
-const audit=JSON.parse(fs.readFileSync('subject-maps/audit.json','utf8'));
+const bnuTab=element({bnuCompare:true});
+const comparison=readMap('shanghai.json');
+const audit=readMap('audit.json');
 Object.assign(comparison.sources,audit.sources);
 comparison.audit={rows:audit.rows,policies:audit.policies};
 const langs=['en','zh'].map(lang=>element({lang}));
 function get(selector){if(selector.startsWith('[data-topic='))return null;if(!elements.has(selector))elements.set(selector,element());return elements.get(selector);}
 get('#mapData').textContent=JSON.stringify({...data,zh});
+get('#bnuData').textContent=JSON.stringify(bnu);
 get('#shanghaiData').textContent=JSON.stringify(comparison);
 const storage=new Map();
 const htmlText=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sandbox=vm.createContext({
- document:{documentElement:{},querySelector:get,querySelectorAll:s=>s==='[data-subject]'?tabs:s==='[data-lang]'?langs:s==='[data-compare]'?compareTabs:s==='.subject-tabs [role="tab"]'?[...tabs,...compareTabs]:[]},
+ document:{documentElement:{},querySelector:get,querySelectorAll:s=>s==='[data-subject]'?tabs:s==='[data-lang]'?langs:s==='[data-compare]'?compareTabs:s==='[data-bnu-compare]'?[bnuTab]:s==='.subject-tabs [role="tab"]'?[...tabs,...compareTabs,bnuTab]:[]},
  window:{matchMedia:()=>({matches:false})},
  localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
 });
@@ -105,11 +120,11 @@ assert.equal(get('#pageTitle').textContent,'Explore the subject maps');
 assert(get('#topicDetail').innerHTML.includes('What this can look like'));
 assert(!get('#topicDetail').innerHTML.includes('class="original-topic"'));
 assert(vm.runInContext('visible().length',sandbox)>0,'Chinese searches work in English mode');
-// All seven game entries must be distinct and open the matching topic.
+// All eight game entries must be distinct and open the matching topic.
 vm.runInContext("chooseSubject('English')",sandbox);
 const gameList=get('#grammarGames').innerHTML;
 const gameUrls=[...gameList.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(gameUrls.length,7);assert.equal(new Set(gameUrls).size,7);
+assert.equal(gameUrls.length,8);assert.equal(new Set(gameUrls).size,8);
 const games=vm.runInContext('grammarGames',sandbox);
 for(const game of games){
  vm.runInContext(`selected=${JSON.stringify(game.node)};renderDetail()`,sandbox);
@@ -117,11 +132,62 @@ for(const game of games){
 }
 for(const lang of langs){
  lang.listeners.click();
- assert.equal((get('#grammarGames').innerHTML.match(/<li>/g)||[]).length,7);
+ assert.equal((get('#grammarGames').innerHTML.match(/<li>/g)||[]).length,8);
+ for(const [module,ids,terms] of [
+  ['question-words',['mt_6lHBTwQPrS','mt_f8n4txtLej'],['一般疑问句','特殊疑问句','yes/no questions','wh-questions']],
+  ['sentence-punctuation',['mt_N8CpN1EJrP','mt_TfOiog-ALs','mt_QEr24lqzvH','mt_u1-UfD0rTH','mt_7oZ2YenzhX'],['什么是句子','完整句子','标点符号','sentence fragments']]
+ ]){
+  const url='https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/'+module+'.html';
+  assert(gameUrls.includes(url));
+  for(const id of ids){
+   assert.equal(byId.get(id).subject,'English');
+   vm.runInContext(`selected=${JSON.stringify(id)};renderDetail()`,sandbox);
+   assert(get('#topicDetail').innerHTML.includes(`href="${url}"`),id);
+  }
+  for(const term of terms){
+   get('#search').listeners.input({target:{value:term}});
+   assert(vm.runInContext('visible().map(t=>t.id)',sandbox).includes(ids[0]),term);
+   assert(get('#topicDetail').innerHTML.includes(`href="${url}"`),term);
+  }
+ }
+ get('#reset').click();
 }
 vm.runInContext("chooseSubject('Mathematics')",sandbox);assert.equal(get('#grammarGames').hidden,true);
-console.log('PASS: seven distinct grammar game links in both languages, matching topic-detail links, hidden on mathematics.');
-console.log('PASS: 503 mathematics topics, 286 English topics, 856 Chinese titles and guides, 21 translated domains, 1,639 unique direct relationships with valid endpoints, DAG, full layout coverage, two original tabs plus two Shanghai tabs and standalone script syntax.');
+langs[0].click();
+bnuTab.click();
+assert.equal(get('#subjectPanel').hidden,true);assert.equal(get('#comparisonPanel').hidden,true);assert.equal(get('#bnuComparisonPanel').hidden,false);
+assert(bnuTab.attributes['aria-selected']==='true');
+assert(get('#bnuComparisonPanel').innerHTML.includes('BNU × Marble · Junior-secondary Mathematics'));
+assert(get('#bnuComparisonPanel').innerHTML.includes(bnu.officialSource));
+assert.equal(vm.runInContext('bnuTopics.length',sandbox),127);
+assert.equal((get('#bnuComparisonPanel').innerHTML.match(/data-bnu-topic=/g)||[]).length,127);
+assert.equal((get('#bnuComparisonPanel').innerHTML.match(/data-bnu-book=/g)||[]).length,7);
+assert(get('#bnuComparisonPanel').innerHTML.includes('Not mapped'));
+assert(!/undefined|null|TODO/.test(get('#bnuComparisonPanel').innerHTML));
+assert.equal(vm.runInContext("bnuStatusFilter='linked';bnuTopics.filter(bnuMatches).length",sandbox),28);
+assert.equal(vm.runInContext("bnuStatusFilter='unmapped';bnuTopics.filter(bnuMatches).length",sandbox),99);
+assert.equal(vm.runInContext("bnuStatusFilter='all';bnuBookFilter='g7a';bnuTopics.filter(bnuMatches).length",sandbox),bnu.books[0].chapters.flatMap(c=>c.items).length);
+vm.runInContext("bnuBookFilter='all';bnuStatusFilter='all';bnuQuery='linear equations in one variable'",sandbox);
+assert((vm.runInContext('bnuTopics.filter(bnuMatches).length',sandbox))>0);
+vm.runInContext("bnuQuery='一元一次方程'",sandbox);
+assert((vm.runInContext('bnuTopics.filter(bnuMatches).length',sandbox))>0,'BNU title search works with Chinese and English strings');
+vm.runInContext("bnuQuery=''",sandbox);
+langs[1].click();assert(get('#bnuComparisonPanel').innerHTML.includes('北师大教材 → Marble'));
+assert(get('#bnuComparisonPanel').innerHTML.includes('不代表教材或 Marble 缺少相应能力'));
+vm.runInContext("bnuDirection='marble-to-bnu';renderBnuComparison()",sandbox);
+assert.equal((get('#bnuComparisonPanel').innerHTML.match(/data-marble-topic=/g)||[]).length,503);
+assert(get('#bnuComparisonPanel').innerHTML.includes('Marble → 北师大教材'));
+const linkedTopic=vm.runInContext('bnuTopics.find(n=>n.marbleIds.length).marbleIds[0]',sandbox);
+assert(get('#bnuComparisonPanel').innerHTML.includes(linkedTopic));
+assert.equal(vm.runInContext("bnuStatusFilter='linked';bnuRows().match(/data-marble-topic=/g).length",sandbox),new Set(bnuItems.flatMap(item=>item[2]||[])).size);
+vm.runInContext("bnuStatusFilter='unmapped';renderBnuComparison()",sandbox);
+assert.equal((get('#bnuComparisonPanel').innerHTML.match(/data-marble-topic=/g)||[]).length,503-(new Set(bnuItems.flatMap(item=>item[2]||[])).size));
+tabs[0].click();
+assert.equal(get('#bnuComparisonPanel').hidden,true);assert.equal(get('#subjectPanel').hidden,false);
+assert.equal((get('#mapCanvas').innerHTML.match(/class="topic-node"/g)||[]).length,503);
+console.log('PASS: BNU comparison is a separate top-level tab with both textbook → Marble and Marble → textbook tables, six book filters, bilingual text and explicit non-coverage caveats.');
+console.log('PASS: eight distinct grammar game links in both languages, matching topic-detail links, hidden on mathematics.');
+console.log('PASS: 503 mathematics topics, 286 English topics, 856 Chinese titles and guides, 21 translated domains, 1,639 unique direct relationships with valid endpoints, DAG, full layout coverage, two subject tabs, two Shanghai tabs, one BNU comparison tab and standalone script syntax.');
 console.log('PASS: rendered Chinese labels and guides for every map topic; English references collapsed; bilingual search, tabs, reset, language switching and preference saving. Browser layout not tested.');
 
 // Validate the independent evidence view without treating evidence gaps as matches.
@@ -163,10 +229,10 @@ for(const language of ['en','zh']){
 }
 const tabNav=get('.subject-tabs').listeners.keydown;
 tabNav({key:'End',target:tabs[0],preventDefault(){},stopImmediatePropagation(){}});
-assert.equal(compareTabs[1].attributes['aria-selected'],'true');
-tabNav({key:'ArrowRight',target:compareTabs[1],preventDefault(){},stopImmediatePropagation(){}});
+assert.equal(bnuTab.attributes['aria-selected'],'true');
+tabNav({key:'ArrowRight',target:bnuTab,preventDefault(){},stopImmediatePropagation(){}});
 assert.equal(tabs[0].attributes['aria-selected'],'true');
-console.log('PASS: four-tab keyboard navigation, seven stage filters in both languages, evidence/source links, subject isolation and original map restoration.');
+console.log('PASS: five-tab keyboard navigation, seven stage filters in both languages, evidence/source links, subject isolation and original map restoration.');
 
 for(const r of audit.rows){
  assert(r.topics.every(id=>byId.get(id)?.subject===r.subject));

@@ -51,3 +51,4 @@
 .comparison summary:focus-visible,.comparison button:focus-visible{outline:2px solid #b2e889;outline-offset:4px}
 @media(min-width:1200px){.comparison .c-scroll-hint{display:none}}
 @media(max-width:650px){.comparison h2{font-size:1.3rem}.comparison .c-table-meta{display:block}.comparison .c-table-meta p+p{margin-top:6px}.comparison .c-table{min-width:980px}.comparison .c-table th,.comparison .c-table td{padding:14px}.comparison .c-table-scroll{max-height:75vh}.comparison .c-stages{gap:6px}}
+@media(max-width:900px){[role="tablist"].subject-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}[role="tablist"].subject-tabs button{min-width:0;padding:10px 8px;font-size:14px;line-height:1.3;white-space:normal}}

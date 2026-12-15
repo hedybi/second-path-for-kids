@@ -1,52 +1,52 @@
-# Question Words & Questions
+# Yes/No & Wh-Questions
 
 Reference ages: **5–6** · Map node: `mt_6lHBTwQPrS`.
 
-[Play this module](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/question-words.html). This address opens **疑问词与提问** directly. You can also download `question-words.html` and open it in a browser.
+[Play this module](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/question-words.html). This address opens **一般疑问句与特殊疑问句** directly. You can also download `question-words.html` and open it in a browser.
 
 ## Teaching focus
 
-先学问什么，再学怎样问。成人可读出题目；不要求孩子独立阅读所有英文。
+一般疑问句用来确认一件事，通常能用 Yes 或 No 回答。特殊疑问句用 who、what、where、when、why、how 等询问具体信息。两种直接问句都用问号。
 
 ## Interactive lessons
 
-### 想问人，还是东西？
+### 一般疑问句还是特殊疑问句？
+
+同一只小兔，两种问法。先替小兔回答，再点另一种问法，看看答案怎么变。
+
+- **Is the rabbit in the garden?** — 小兔在花园里吗？ 你在确认小兔在不在花园里。能用 Yes 或 No 回答，这就是一般疑问句。
+- **Where is the rabbit?** — 小兔在哪里？ 只说 Yes，听的人还不知道小兔在哪里。要补上地点，这就是特殊疑问句。
+- **The rabbit is in the garden.** — 小兔在花园里。 这句话直接告诉你小兔的位置，末尾用句号。刚才两种提问都用问号。
+
+### 谁？什么？
 
 先决定你想知道什么，再选疑问词。
 
-- **Who is at the door?** — 谁在门口？ 回答应指向人：Mum is at the door. 不用 where 问“谁”。
-- **What is in the box?** — 盒子里是什么？ 回答应说明东西：A ball is in the box. who 问人，what 在这里问东西。
+- **Who is at the door?** — 谁在门口？ 可以说 Mum is at the door.
+- **What is in the box?** — 盒子里有什么？ 可以说 A ball is in the box.
 
-### 地点和时间分开问
+### 在哪里？什么时候？
 
-哪里问地点，什么时候问时间。
+同一场聚会，换一个疑问词，答案就变了。
 
-- **Where is the rabbit?** — 小兔在哪里？ In the garden. 回答的是地点，不是时间。
-- **When is the party?** — 聚会在什么时候？ On Sunday. 回答的是时间，不是地点。
+- **Where is the party?** — 聚会在哪里？ 告诉对方地点就可以了。比如 In the garden.
+- **When is the party?** — 聚会是什么时候？ 告诉对方时间就可以了。比如 On Sunday.
 
-### 原因和方法分开问
+### 为什么？怎么做？
 
-为什么？怎样做？是两种不同的信息。
+试着问小伙伴上学的方式和原因。
 
-- **Why are you happy?** — 你为什么开心？ Because it is my birthday. because 引出原因。
-- **How do you go to school?** — 你怎样去学校？ By bus. 回答出行方式；how 还可以问状态，如 How are you?
+- **Why do you walk to school?** — 你为什么走路上学？ 可以说 Because I live nearby. 意思是“因为我就住在附近”。
+- **How do you go to school?** — 你怎么去上学？ 可以说 I walk to school. 在 How are you? 里，how 问的是你怎么样。
 
-### 同一件事，问法不同
+### 喜欢吗？喜欢什么？谁喜欢？
 
-有 be 的句子，把 be 放在主语前提问。
+从 Mia likes apples. 开始。每次换一个想知道的地方。
 
-- **The rabbit is in the garden.** — 小兔在花园里。 句子告诉我们一件事，结尾用句号。
-- **Is the rabbit in the garden?** — 小兔在花园里吗？ 可以回答 Yes 或 No。Is 来到主语前面，不用再加 do。
-- **Where is the rabbit?** — 小兔在哪里？ 问的是缺少的地点，回答 In the garden.，只说 Yes 不够。
-
-### 动作句的小助手
-
-练熟例句即可；这不是所有疑问句的万能公式。
-
-- **Do you like apples?** — 你喜欢苹果吗？ 普通动词 like 提问：Do you like…? 可以回答 Yes, I do.。
-- **What does she like?** — 她喜欢什么？ does 后面的 like 用原形，不写 likes。
-- **Who likes apples?** — 谁喜欢苹果？ 这里 Who 自己就是主语，基础中性问法不加 do。先认得例句，不背复杂术语。
+- **Does Mia like apples?** — 米娅喜欢苹果吗？ 一般疑问句确认她喜不喜欢。问你喜不喜欢，用 Do you like apples?
+- **What does Mia like?** — 米娅喜欢什么？ 这是特殊疑问句。你要告诉对方她喜欢什么。
+- **Who likes apples?** — 谁喜欢苹果？ 这里要问的人正是做这件事的人。Who 自己作主语，通常直接接 likes。
 
 ## Practice
 
-12 core questions and 9 transfer questions. Hints and retries are recorded separately from first-attempt independent answers. Use `lessons.json` for the complete question bank.
+12 core questions and 11 transfer questions. Hints and retries are recorded separately from first-attempt independent answers. Use `lessons.json` for the complete question bank.

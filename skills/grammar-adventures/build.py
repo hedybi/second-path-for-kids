@@ -1,5 +1,5 @@
 from pathlib import Path
-import json, importlib.util, argparse, shutil, tempfile
+import json, importlib.util, argparse, shutil, tempfile, sys
 from content import MODULES
 
 HERE=Path(__file__).resolve().parent
@@ -26,7 +26,7 @@ assert len(fragment.encode())<1000000
 (out/'grammar-adventures.html').write_text(fragment)
 (inline/'grammar-adventures.html').write_text(fragment)
 (out/'lessons.json').write_text(json.dumps(MODULES,ensure_ascii=False,indent=2)+'\n')
-spec=importlib.util.spec_from_file_location('viz_renderer',Path(args.renderer));r=importlib.util.module_from_spec(spec);spec.loader.exec_module(r)
+spec=importlib.util.spec_from_file_location('viz_renderer',Path(args.renderer));r=importlib.util.module_from_spec(spec);sys.modules[spec.name]=r;spec.loader.exec_module(r)
 r.export_html(out/'grammar-adventures.html',out/'game.html',title='Second Path · Grammar Adventures',force=True)
 for index,m in enumerate(MODULES):
     start="let state=E.clean(window.openai?.widgetState?.privateContent,data);"

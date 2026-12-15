@@ -19,4 +19,14 @@
 .comparison .a-result-count{font-size:.875rem;margin:16px 0}.comparison .a-inventory th:first-child{width:22%}.comparison .a-inventory th:nth-child(2){width:28%}.comparison .a-inventory th:nth-child(3){width:25%}.comparison .a-inventory th:nth-child(4){width:25%}
 .comparison .a-evidence-link{display:block;font:inherit;background:none;border:0;color:#b2e889;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px;line-height:1.6;cursor:pointer}
 .comparison .a-neighbours{margin-top:15px}.comparison .a-neighbours[open] summary{margin-bottom:12px}.comparison .a-row:focus{outline:2px solid #b2e889;outline-offset:-2px}
+.comparison .bnu-direction{margin:20px 0 16px}
+.comparison .bnu-volumes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:9px;scrollbar-color:#435d44 transparent}
+.comparison .bnu-volumes button{flex:none;white-space:nowrap}
+.comparison .bnu-table{min-width:1120px}
+.comparison .bnu-table th:first-child{width:23%}.comparison .bnu-table th:nth-child(2){width:27%}.comparison .bnu-table th:nth-child(3){width:31%}.comparison .bnu-table th:nth-child(4){width:19%}
+.comparison .bnu-row>th a{font-weight:550;line-height:1.6}
+.comparison .bnu-row>th small{font-size:.8rem;color:#98ae9e;line-height:1.6;margin:6px 0 0}
+.comparison .bnu-row .a-skills li{line-height:1.5}
+.comparison .bnu-row .a-analysis .c-conclusion{display:block}
 @media(max-width:650px){.comparison .a-stats{grid-template-columns:repeat(2,1fr)}.comparison .a-stats>div{padding:14px}.comparison .a-stats strong{font-size:1.7rem}.comparison .a-nav button{flex:1 1 40%}.comparison .a-domains button,.comparison .a-filters button{font-size:.85rem}}
+@media(max-width:650px){.comparison .bnu-volumes{margin-right:-16px;padding-right:16px}.comparison .bnu-direction button{flex:1 1 42%}.comparison .bnu-table{min-width:980px}}

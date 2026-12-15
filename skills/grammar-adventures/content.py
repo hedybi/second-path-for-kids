@@ -7,45 +7,47 @@ def question(tag, prompt, options, answer, hint, explain):
     return dict(tag=tag,prompt=prompt,options=options,answer=answer,hint=hint,explain=explain)
 V,L,Q=variant,lesson,question
 MODULES=[
-dict(id='question-words',name='疑问词与提问',en='Question Words & Questions',age='5–6',icon='🔎',node='mt_6lHBTwQPrS',mission='帮小兔找到问题里缺少的线索。',boundary='先学问什么，再学怎样问。成人可读出题目；不要求孩子独立阅读所有英文。',lessons=[
- L('想问人，还是东西？','先决定你想知道什么，再选疑问词。',[
- V('问谁 · Who','Who is at the door?','谁在门口？',['Who → 谁','is → 是 / 处于','at the door → 在门口'],'回答应指向人：Mum is at the door. 不用 where 问“谁”。'),
- V('问什么 · What','What is in the box?','盒子里是什么？',['What → 什么','is → 是 / 处于','in the box → 在盒子里'],'回答应说明东西：A ball is in the box. who 问人，what 在这里问东西。')]),
- L('地点和时间分开问','哪里问地点，什么时候问时间。',[
- V('找地点 · Where','Where is the rabbit?','小兔在哪里？',['Where → 哪里','is → be 动词','the rabbit → 小兔'],'In the garden. 回答的是地点，不是时间。'),
- V('找时间 · When','When is the party?','聚会在什么时候？',['When → 什么时候','is → be 动词','the party → 聚会'],'On Sunday. 回答的是时间，不是地点。')]),
- L('原因和方法分开问','为什么？怎样做？是两种不同的信息。',[
- V('问原因 · Why','Why are you happy?','你为什么开心？',['Why → 为什么','are → be 动词','you happy → 你开心'],'Because it is my birthday. because 引出原因。'),
- V('问方法 · How','How do you go to school?','你怎样去学校？',['How → 怎样','do → 提问小助手','you go → 你去'],'By bus. 回答出行方式；how 还可以问状态，如 How are you?')]),
- L('同一件事，问法不同','有 be 的句子，把 be 放在主语前提问。',[
- V('先说一件事','The rabbit is in the garden.','小兔在花园里。',['The rabbit → 主语','is → be 动词','in the garden → 地点'],'句子告诉我们一件事，结尾用句号。'),
- V('问是不是','Is the rabbit in the garden?','小兔在花园里吗？',['Is → 放到前面','the rabbit → 主语','in the garden? → 问号'],'可以回答 Yes 或 No。Is 来到主语前面，不用再加 do。'),
- V('问在哪里','Where is the rabbit?','小兔在哪里？',['Where → 想知道的地点','is → be 动词','the rabbit? → 主语'],'问的是缺少的地点，回答 In the garden.，只说 Yes 不够。')]),
- L('动作句的小助手','练熟例句即可；这不是所有疑问句的万能公式。',[
- V('你喜欢吗','Do you like apples?','你喜欢苹果吗？',['Do → 小助手','you → 主语','like → 原形'],'普通动词 like 提问：Do you like…? 可以回答 Yes, I do.。'),
- V('她喜欢什么','What does she like?','她喜欢什么？',['What → 问东西','does → 小助手','she like → 主语 + 原形'],'does 后面的 like 用原形，不写 likes。'),
- V('谁喜欢苹果','Who likes apples?','谁喜欢苹果？',['Who → 主语未知','likes → 动词','apples? → 苹果'],'这里 Who 自己就是主语，基础中性问法不加 do。先认得例句，不背复杂术语。')])],questions=[
- Q('who','想知道门口是谁：___ is at the door?',['Who','Where','When'],'Who','你在找人、地点还是时间？','Who 问谁；回答可以是 Dad。'),
- Q('what','回答是 A ball.：___ is in the box?',['When','What','Who'],'What','ball 是东西。','What 问盒子里是什么。'),
- Q('where','回答是 In the garden.：___ is the rabbit?',['Where','Why','When'],'Where','garden 是地点。','Where 问地点。'),
- Q('when','回答是 On Sunday.：___ is the party?',['Who','Where','When'],'When','Sunday 告诉我们时间。','When 问什么时候。'),
- Q('why','回答是 Because I lost my toy.：___ are you sad?',['Why','What','Where'],'Why','because 后面给出原因。','Why 问为什么。'),
- Q('how','回答是 By bus.：___ do you go to school?',['Who','How','When'],'How','这是出行方法。','How 在这里问怎样去。'),
+dict(id='question-words',name='一般疑问句与特殊疑问句',en='Yes/No & Wh-Questions',age='5–6',icon='🔎',node='mt_6lHBTwQPrS',mission='问一问，小兔在哪里？',boundary='一般疑问句用来确认一件事，通常能用 Yes 或 No 回答。特殊疑问句用 who、what、where、when、why、how 等询问具体信息。两种直接问句都用问号。',lessons=[
+ L('一般疑问句还是特殊疑问句？','同一只小兔，两种问法。先替小兔回答，再点另一种问法，看看答案怎么变。',[
+ V('一般疑问句 · 在吗？','Is the rabbit in the garden?','小兔在花园里吗？',['Is 放到 the rabbit 前面','in the garden 已经说出了地点','可以答 Yes, it is. 或 No, it isn’t.'],'你在确认小兔在不在花园里。能用 Yes 或 No 回答，这就是一般疑问句。'),
+ V('特殊疑问句 · 在哪儿？','Where is the rabbit?','小兔在哪里？',['Where 问地点','可以简短回答 In the garden.','也可以说完整句 The rabbit is in the garden.'],'只说 Yes，听的人还不知道小兔在哪里。要补上地点，这就是特殊疑问句。'),
+ V('陈述句 · 告诉你','The rabbit is in the garden.','小兔在花园里。',['The rabbit 是谁','is in the garden 说明它在哪里'],'这句话直接告诉你小兔的位置，末尾用句号。刚才两种提问都用问号。')]),
+ L('谁？什么？','先决定你想知道什么，再选疑问词。',[
+ V('问谁 · Who','Who is at the door?','谁在门口？',['Who 问人','at the door 在门口'],'可以说 Mum is at the door.'),
+ V('问什么 · What','What is in the box?','盒子里有什么？',['What 在这里问东西','in the box 在盒子里'],'可以说 A ball is in the box.')]),
+ L('在哪里？什么时候？','同一场聚会，换一个疑问词，答案就变了。',[
+ V('问地点 · Where','Where is the party?','聚会在哪里？',['Where 问地点','the party 指聚会'],'告诉对方地点就可以了。比如 In the garden.'),
+ V('问时间 · When','When is the party?','聚会是什么时候？',['When 问时间','the party 指聚会'],'告诉对方时间就可以了。比如 On Sunday.')]),
+ L('为什么？怎么做？','试着问小伙伴上学的方式和原因。',[
+ V('问原因 · Why','Why do you walk to school?','你为什么走路上学？',['Why 问原因','because 可以引出原因'],'可以说 Because I live nearby. 意思是“因为我就住在附近”。'),
+ V('问方法 · How','How do you go to school?','你怎么去上学？',['How 在这里问方式','walk to school 走路上学'],'可以说 I walk to school. 在 How are you? 里，how 问的是你怎么样。')]),
+ L('喜欢吗？喜欢什么？谁喜欢？','从 Mia likes apples. 开始。每次换一个想知道的地方。',[
+ V('她喜欢吗？','Does Mia like apples?','米娅喜欢苹果吗？',['Does 放到 Mia 前面','likes 变回 like','可以答 Yes, she does. 或 No, she doesn’t.'],'一般疑问句确认她喜不喜欢。问你喜不喜欢，用 Do you like apples?'),
+ V('她喜欢什么？','What does Mia like?','米娅喜欢什么？',['What 问喜欢的东西','does 后面的 like 用原形','可以答 She likes apples.'],'这是特殊疑问句。你要告诉对方她喜欢什么。'),
+ V('谁喜欢苹果？','Who likes apples?','谁喜欢苹果？',['Who 代替了 Mia','likes apples 保留下来','可以答 Mia does.'],'这里要问的人正是做这件事的人。Who 自己作主语，通常直接接 likes。')])],questions=[
+ Q('who','想知道门口是谁，选哪个词？ ___ is at the door?',['Who','Where','When'],'Who','你在找人、地点还是时间？','Who 问人。可以回答 Dad is at the door.'),
+ Q('what','小兔回答“A ball.”，你刚才问了什么？ ___ is in the box?',['When','What','Who'],'What','ball 是一样东西。','What 问盒子里有什么。'),
+ Q('where','回答是“In the garden.”，选哪个词？ ___ is the rabbit?',['Where','Why','When'],'Where','garden 是地点。','Where 问地点。'),
+ Q('when','回答是“On Sunday.”，选哪个词？ ___ is the party?',['Who','Where','When'],'When','Sunday 告诉我们时间。','When 问什么时候。'),
+ Q('why','回答是“Because I lost my toy.”，选哪个词？ ___ are you sad?',['Why','What','Where'],'Why','because 后面说的是原因。','Why 问为什么。'),
+ Q('how','回答是“By bus.”，选哪个词？ ___ do you go to school?',['Who','How','When'],'How','坐公交车是一种出行方式。','How 在这里问怎样去。'),
  Q('be','把 The cat is here. 变成“猫在这里吗？”',['Is the cat here?','Does the cat here?','The cat here?'],'Is the cat here?','原句的动词是 is。','把 is 移到主语前，结尾换问号。'),
- Q('where','Where is my bag? 哪个回答提供了地点？',['On the chair.','Tomorrow.','My sister.'],'On the chair.','Where 要找位置。','On the chair. 表示在椅子上。'),
- Q('do','___ you like milk?',['Are','Do','Does'],'Do','like 是普通动词，主语是 you。','Do you like milk?；不能把 are 放在普通动词 like 前这样提问。'),
- Q('does','What does Lily ___?',['likes','liking','like'],'like','小助手 does 已经出现。','does 后面的主要动词用原形 like。'),
- Q('who','问“谁喜欢苹果？”',['Who likes apples?','Where likes apples?','Who like apples?'],'Who likes apples?','问的这个“谁”自己在做动作。','基础问法是 Who likes apples?；不是把每个疑问句都套上 do。'),
- Q('when','你想知道生日的时间，选一句。',['Where is your bag?','When is your birthday?','Who is your friend?'],'When is your birthday?','要问的不是人或地点。','When is your birthday? 问生日在什么时候。')],transfer=[
- Q('who','回答是 My teacher.：___ is at the gate?',['When','Who','Where'],'Who','想知道的是人。','Who 问是谁。'),
- Q('what','回答是 A kite.：___ is on the desk?',['What','Why','When'],'What','kite 是物品。','What 问是什么。'),
- Q('where','回答是 Under the bed.：___ is the shoe?',['When','Who','Where'],'Where','under the bed 是位置。','Where 问哪里。'),
- Q('when','回答是 At six.：___ is dinner?',['When','Where','What'],'When','At six 是时间。','When 问什么时候。'),
- Q('why','回答是 Because it is cold.：___ are you wearing a coat?',['Who','Why','Where'],'Why','解释穿外套的原因。','Why 问为什么。'),
- Q('how','回答是 On foot.：___ do you get home?',['How','When','Who'],'How','步行是一种方式。','How 问怎样回家。'),
- Q('be','问“书包是红色的吗？”',['Does the bag red?','Is the bag red?','Are the bag red?'],'Is the bag red?','the bag 是单数；red 是形容词。','用 Is the bag red?。'),
- Q('do','___ you play tennis?',['Do','Is','Does'],'Do','you 配哪个小助手？','Do you play tennis?。'),
- Q('does','Where does Ben ___?',['lives','live','living'],'live','does 后面恢复原形。','Where does Ben live? 问他住哪里。')]),
+ Q('type','Is your bag on the chair? 属于哪一类？',['特殊疑问句','一般疑问句','陈述句'],'一般疑问句','对方说出了椅子这个位置，想确认对不对。','能用 Yes, it is. 或 No, it isn’t. 回答，属于一般疑问句。'),
+ Q('do','___ you like milk?',['Are','Do','Does'],'Do','like 是普通动词，主语是 you。','问对方喜不喜欢牛奶，可以说 Do you like milk?'),
+ Q('does','What does Lily ___?',['likes','liking','like'],'like','句子里已经有 does。','does 后面的主要动词用原形 like。'),
+ Q('who','想问“谁喜欢苹果？”，选哪一句？',['Who likes apples?','Where likes apples?','Who like apples?'],'Who likes apples?','你问的这个人自己在做动作。','这里 Who 作主语，通常直接说 Who likes apples?'),
+ Q('type','Where is your bag? 应该怎么回答？',['Yes, it is.','No, it isn’t.','It’s on the chair.'],'It’s on the chair.','Where 在找哪种信息？','这是特殊疑问句。说出书包的位置，才回答了“在哪里”。')],transfer=[
+ Q('who','回答是“My teacher.”，选哪个词？ ___ is at the gate?',['When','Who','Where'],'Who','想知道的是人。','Who 问是谁。'),
+ Q('what','回答是“A kite.”，选哪个词？ ___ is on the desk?',['What','Why','When'],'What','kite 是一样东西。','What 问是什么。'),
+ Q('where','回答是“Under the bed.”，选哪个词？ ___ is the shoe?',['When','Why','Where'],'Where','under the bed 是位置。','Where 问哪里。'),
+ Q('when','回答是“At six.”，选哪个词？ ___ is dinner?',['When','Where','What'],'When','At six 是时间。','When 问什么时候。'),
+ Q('why','回答是“Because it is cold.”，选哪个词？ ___ are you wearing a coat?',['Who','Why','Where'],'Why','说了穿外套的原因。','Why 问为什么。'),
+ Q('how','回答是“On foot.”，选哪个词？ ___ do you get home?',['How','When','Who'],'How','步行是一种方式。','How 问怎样回家。'),
+ Q('be','想问“书包是红色的吗？”，选哪一句？',['Does the bag red?','Is the bag red?','Are the bag red?'],'Is the bag red?','原来的句子是 The bag is red.','把 is 提到前面，就能问 Is the bag red?'),
+ Q('do','___ you play tennis?',['Do','Is','Does'],'Do','主语 you 和动词 play 需要哪个词帮忙提问？','可以这样问 Do you play tennis?'),
+ Q('does','Where does Ben ___?',['lives','live','living'],'live','does 后面恢复原形。','Where does Ben live? 问他住在哪里。'),
+ Q('type','想让朋友告诉你火车几点到，选哪句特殊疑问句？',['Is the train here?','When does the train arrive?','Does the train arrive at six?'],'When does the train arrive?','你想听到一个具体时间。','When 问时间。问 Does the train arrive at six? 只需要确认是不是六点。'),
+ Q('type','Leo 每周日都会游泳。听到 Does Leo swim on Sundays? 怎么简短回答？',['At the pool.','Yes, he does.','At noon.'],'Yes, he does.','这句话想确认里奥星期天游不游泳。','Does 开头的一般疑问句可以用 Yes, he does. 回答。')]),
 dict(id='sentence-agreement',name='句子中的一致关系',en='Agreement in Sentences',age='8–10',icon='🤝',node='mt_2NfIKEYdbm',mission='找到真正的主语，让动词和代词组成队伍。',boundary='承接基础主谓一致；不把“最近的名词”当主语，不把单数 they 判为错误。',lessons=[
  L('先找整个主语的中心','夹在中间的描述，不决定动词形式。',[
  V('一个女孩','The girl with two dogs is happy.','带着两只狗的女孩很开心。',['The girl → 主语中心，单数','with two dogs → 补充描述','is → 跟 girl 一致'],'two dogs 离 is 很近，但主语中心是 girl。'),
@@ -236,5 +238,46 @@ dict(id='progressive-tenses',name='进行时态',en='Progressive Tenses',age='9�
  Q('question','“她当时正在读书吗？”',['Did she reading?','Was she reading?','Were she reading?'],'Was she reading?','过去进行时 she 配 was。','Was she reading?。'),
  Q('habit','My mum ___ tea every morning.',['drinks','drinking','is drink'],'drinks','every morning 表示习惯。','一般现在时 drinks。'),
  Q('background','We ___ when it started to rain.',['are walking','were walking','will walk'],'were walking','下雨发生时，我们已经在走路。','过去进行时 were walking 表示背景。'),
- Q('state','表示“我相信你”：',['I am believing you.','I believe you.','I believing you.'],'I believe you.','believe 在这里是状态。','这种意思通常不用进行时。')])
+ Q('state','表示“我相信你”：',['I am believing you.','I believe you.','I believing you.'],'I believe you.','believe 在这里是状态。','这种意思通常不用进行时。')]),
+dict(id='sentence-punctuation',name='完整句子与标点',en='Complete Sentences & Punctuation',age='5–8',icon='✏️',node='mt_N8CpN1EJrP',mission='帮小兔给每句话找齐意思和结尾标记。',boundary='句子能独立表达一个完整的意思。常见的句子会说清谁做了什么，或什么东西怎么样。命令句可以省略主语 you。写下来时，先看意思是否完整，再检查句首大写和句末标点。',lessons=[
+ L('词语还是完整句子？','句子能独立表达一个完整的意思。切换下面的例子，看看小狗的故事说完了吗。',[
+ V('只说了谁','The puppy.','那只小狗。',['The puppy 告诉我们是谁','小狗做了什么？还没说。'],'单独写进故事里，这只是一个词组。加上句号，还是没说清小狗怎么了。'),
+ V('把话说完整','The puppy runs.','小狗跑起来了。',['The puppy 是谁','runs 说它在做什么'],'谁在做什么都说清了。这是一个完整句子。'),
+ V('一个词也可以','Run!','快跑！',['这是对你说的命令','听的人知道省去了 you'],'这是一句完整的命令。判断一句话有没有说完，不能光数有几个词。')]),
+ L('一句话在哪里结束？','每说完一个意思，就看看要不要另起一句。找一找第二句话从哪个字母开始。',[
+ V('找分界','the kite is blue it flies high','风筝是蓝色的　它飞得很高',['the kite is blue 说颜色','it flies high 说飞得多高'],'这里有两个可以独立说完的意思。试着在 blue 后面停一下。'),
+ V('分成两句','The kite is blue. It flies high.','风筝是蓝色的。它飞得很高。',['The 的 T 大写，blue 后面加句号','It 的 I 大写，high 后面加句号'],'英文句号是实心小点 . 下一句前留一个空格，开头字母大写。'),
+ V('提问也算一句','Is the kite blue?','风筝是蓝色的吗？',['Is 移到开头，I 大写','句末是问号 ?'],'问题已经问完整了。即使还在等答案，这也是一个完整的句子。')]),
+ L('句号、问号，还是感叹号？','读一读。你在告诉别人一件事、直接提问，还是表达惊喜？',[
+ V('告诉别人 · 句号','The kite is blue.','风筝是蓝色的。',['. 叫 full stop 或 period','这句话在说颜色'],'平静地陈述一件事，通常用句号。'),
+ V('提出问题 · 问号','What colour is the kite?','风筝是什么颜色的？',['? 叫 question mark','想知道风筝的颜色'],'这里的 What 在提问。一般疑问句和特殊疑问句通常都用问号。'),
+ V('表达惊喜 · 感叹号','What a beautiful kite!','多漂亮的风筝啊！',['! 叫 exclamation mark','说话的人在赞叹'],'这句话也以 What 开头，却没有问你任何事。读懂意思，才能选对标点。')]),
+ L('两种问题都用问号','同样有问号，回答可以很不一样。先想想你会怎么答。',[
+ V('一般疑问句','Does Mia like apples?','米娅喜欢苹果吗？',['Does 在 Mia 前面','does 后面用 like 原形','可以答 Yes, she does.'],'这句话想确认她喜不喜欢苹果。一般疑问句通常可以用 Yes 或 No 回答。'),
+ V('特殊疑问句','What does Mia like?','米娅喜欢什么？',['What 问喜欢的东西','可以答 She likes apples.'],'要说出她喜欢的东西。聊天时也可以简短回答 Apples. 写完整句子时，要把谁喜欢什么都说清楚。')]),
+ L('给小兔写一张纸条','试着读出不同语气，再想想应该在哪里停下来。',[
+ V('平静地请求','Please close the door.','请把门关上。',['听的人知道你在请他关门','语气平静，用句号 .'],'请求或命令也可以用句号。'),
+ V('确认一下','Is the door closed?','门关好了吗？',['在等一个回答','直接提问，用问号 ?'],'这是一般疑问句。可以答 Yes, it is.'),
+ V('着急地提醒','Watch out!','小心！',['提醒别人注意危险','语气强烈，用感叹号 !'],'这是紧急的提醒。命令句可以根据语气选择句号或感叹号。')])],questions=[
+ Q('sentence','写小狗的故事，哪一项是完整的陈述句？',['The little dog.','The little dog runs.','In the garden.'],'The little dog runs.','读完后，知道小狗做什么了吗？','The little dog runs. 说清了谁在做什么。'),
+ Q('sentence','哪一项通常还没有说完整？',['The baby is sleeping.','The baby.','Is the baby sleeping?'],'The baby.','这里只知道“谁”，还知道发生什么了吗？','The baby 只说了谁，没说宝宝在做什么。'),
+ Q('sentence','Is the bus here? 是完整句子吗？',['是，它提出了一个完整问题。','不是，只有陈述句才完整。','不是，因为句子不能用问号。'],'是，它提出了一个完整问题。','句子可以陈述，也可以提问。','Is the bus here? 是完整的疑问句，句末用问号。'),
+ Q('capital','英语句子开头的第一个字母通常怎样写？',['小写','大写','不用字母'],'大写','想想书里一句话的开头。','英语句子的第一个词通常以大写字母开头。'),
+ Q('punctuation','The dog is sleeping___ 平静地告诉朋友这件事，句末用什么？',['.','?','!'],'.','这句话是在告诉你，还是在提问？','它是在陈述一件事，用句号（period/full stop）。'),
+ Q('punctuation','Where is my hat___ 该放哪个句末符号？',['!','?',','],'?','Where is… 在提问。','问题句末用问号。'),
+ Q('punctuation','What a lovely day___ 这里在表达强烈感受。',['.','?','!'],'!','听听语气：是在问，还是在感叹？','What a lovely day! 用感叹号表达强烈感受。'),
+ Q('yes-no','Is the door open? 通常可以怎样回答？',['Yes 或 No','只说一个地点','只说一个时间'],'Yes 或 No','它在问“门开着吗？”','一般疑问句通常可以用 Yes/No 简短回答。'),
+ Q('yes-no','Does Ben play chess? 属于哪一种问法？',['一般疑问句，问做不做','特殊疑问句，问具体内容','陈述句，告诉一件事'],'一般疑问句，问做不做','没有疑问词，它是在问 Ben 是否下棋。','Does Ben play chess? 是一般疑问句，通常回答 Yes/No。'),
+ Q('wh','Where does Ben play? 属于哪一种问法？',['一般疑问句，问是不是','特殊疑问句，问具体地点','陈述句，告诉一件事'],'特殊疑问句，问具体地点','Where 想知道哪一类信息？','Where does Ben play? 是特殊疑问句，答案要给出地点。'),
+ Q('wh','What does Sara eat? 哪个回答说清楚了她吃什么？',['Yes, she does.','She eats an apple.','At noon.'],'She eats an apple.','What 在找一样食物。','这是特殊疑问句。回答中的 an apple 就是她吃的东西。'),
+ Q('punctuation','你想直接问书在哪里。哪句的大小写和标点都正确？',['where is my book?','Where is my book?','Where is my book.'],'Where is my book?','检查句首大写，再看它在陈述还是提问。','句首 Where 的 W 大写。这是问题，句末用问号。')],transfer=[
+ Q('sentence','哪一句是完整问题？',['The red ball.','Is the ball red?','Red ball is.'],'Is the ball red?','完整的提问也可以是一句话。','Is the ball red? 表达完整问题。'),
+ Q('sentence','哪一项把“猫”说成了完整想法？',['A small cat.','The cat sleeps.','The cat.'],'The cat sleeps.','谁做了什么？','The cat sleeps. 说清楚了谁在做什么。'),
+ Q('sentence','Run! 可以是完整句子吗？',['可以，命令中可以省略 you。','不可以，每句都必须写出 you。','不可以，感叹号不是标点。'],'可以，命令中可以省略 you。','命令通常是对“你”说的。','说话的人在叫你快跑，you 可以省略。Run! 是完整的命令。'),
+ Q('capital','小猫在睡觉。小狗在玩。哪一项写成了两个完整的英语句子？',['The cat sleeps the dog plays.','The cat sleeps. The dog plays.','The cat sleeps. the dog plays.'],'The cat sleeps. The dog plays.','第一个意思在哪里说完？第二句开头也要大写。','在 sleeps 后加句号，空一格，再用大写的 T 开始第二句。'),
+ Q('punctuation','Please close the door___ 这是平静的请求。',['.','?','!'],'.','命令/请求不一定语气强烈。','平静的请求可以用句号。急着提醒别人时，可以用感叹号。'),
+ Q('punctuation','Are you ready___ 这是一个问题。',['!','?','.'],'?','Are you… 在问是不是。','一般疑问句末用问号。'),
+ Q('yes-no','Can you swim? 你会游泳，应该怎么回答？',['Yes, I can.','In the pool.','At noon.'],'Yes, I can.','Can you… 问会不会。','这类一般疑问句可以用 Yes/No 回答。'),
+ Q('wh','When does the film start? 应回答什么？',['一个时间','Yes 或 No','一个人'],'一个时间','When 问什么时候。','特殊疑问句需要具体时间。可以答 It starts at six.'),
+ Q('wh','Mia likes apples. 想问她喜欢什么，选哪句？',['Does Mia like apples?','What does Mia like?','Mia likes apples?'],'What does Mia like?','要问具体内容，用 What 开头。','What does Mia like? 是特殊疑问句，does 后面用 like 原形。')]),
 ]

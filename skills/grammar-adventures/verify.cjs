@@ -3,6 +3,19 @@ const fs=require('node:fs');
 const path=require('node:path');
 const E=require('./engine.js');
 const data=JSON.parse(fs.readFileSync(path.join(__dirname,'lessons.json'),'utf8'));
+assert.equal(data.length,7);
+const questions=data.find(m=>m.id==='question-words');
+const sentences=data.find(m=>m.id==='sentence-punctuation');
+assert.deepEqual(questions.lessons[0].variants.slice(0,2).map(v=>v.sentence),['Is the rabbit in the garden?','Where is the rabbit?']);
+assert.deepEqual(sentences.lessons[0].variants.map(v=>v.sentence),['The puppy.','The puppy runs.','Run!']);
+for (const m of [questions,sentences]){
+ assert.equal(m.lessons.length,5);
+ for(const q of [...m.questions,...m.transfer])assert.equal(q.options.filter(o=>o===q.answer).length,1);
+ const standalone=fs.readFileSync(path.join(__dirname,m.id+'.html'),'utf8');
+ assert(standalone.includes('if(state.module!=='+data.indexOf(m)+')'));
+ assert(standalone.includes('一般疑问句') && standalone.includes('特殊疑问句'));
+}
+assert.deepEqual(sentences.questions.filter(q=>q.tag==='punctuation').slice(0,3).map(q=>q.answer),['.','?','!']);
 let checked=0;
 for(const m of data){
   assert.equal(m.questions.length,12);
@@ -28,5 +41,5 @@ assert.equal(E.clean({version:1,module:-50,lesson:999,variant:1000},data).module
 assert.deepEqual(E.clean(null,data),E.clean({version:999},data));
 const all={version:1,module:0,mode:'game',lesson:0,variant:0,progress:{}};
 for(const m of data){all.progress[m.id]={records:{},reviews:{},index:12,reviewIndex:m.transfer.length,queue:m.transfer.map((q,i)=>i)};for(const [key,bank] of [['records',m.questions],['reviews',m.transfer]])bank.forEach((q,i)=>{all.progress[m.id][key][i]=E.answer({...E.fresh(),hinted:true},q.answer,q.answer);});}
-assert(Buffer.byteLength(JSON.stringify({privateContent:all,modelContent:{activity:'六个语法互动'}}))<16384);
+assert(Buffer.byteLength(JSON.stringify({privateContent:all,modelContent:{activity:'七个语法互动'}}))<16384);
 console.log(`PASS: ${data.length} modules, ${checked} answers, retry/duplicate/hint handling, fresh-question reviews, restoration, malformed-state guards, 16 KiB state budget.`);

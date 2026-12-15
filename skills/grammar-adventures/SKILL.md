@@ -1,6 +1,6 @@
 ---
 name: grammar-adventures
-description: Teach six primary English grammar topics through Chinese explanations, sentence experiments and short games—question words, sentence agreement, plurals and possessives, simple tenses, standard verb forms, and progressive tenses. Use for interactive teaching or adapting the bundled lessons.
+description: Teach seven primary English grammar topics through Chinese explanations, sentence experiments and short games—question types, complete sentences and punctuation, sentence agreement, plurals and possessives, simple tenses, standard verb forms, and progressive tenses. Use for interactive teaching or adapting the bundled lessons.
 ---
 
 # Grammar Adventures
@@ -9,7 +9,7 @@ Support the child's selected topic using the bundled original bilingual activiti
 
 ## Start with the requested experience
 
-- If the user wants to play, use the bundled `grammar-adventures.html` fragment in a supported Codex inline surface. It contains all six modules. For browsers or downloads, use the standalone `game.html`; never present the host-dependent fragment as a standalone page.
+- If the user wants to play, use the bundled `grammar-adventures.html` fragment in a supported Codex inline surface. It contains all seven modules. For browsers or downloads, use the standalone `game.html`; never present the host-dependent fragment as a standalone page.
 - If an interactive renderer is unavailable, teach in chat: one question at a time, wait for the child's response, then give a short hint or explanation. Do not claim that a clickable game is running.
 - If the user wants a custom game, edit the relevant module in `content.py`, preserve sound examples and targeted transfer questions, then rebuild with `build.py --renderer /path/to/visualize/scripts/render.py`. The export helper is environment-specific; prebuilt `game.html` needs no build tooling.
 - For text-only requests, provide the requested text. Loading this skill does not authorize repository changes or publication.
@@ -18,7 +18,8 @@ Support the child's selected topic using the bundled original bilingual activiti
 
 | Topic | Reference | Approximate ages |
 | --- | --- | --- |
-| Question words and simple questions | [question-words.md](question-words.md) | 5–6 |
+| Yes/no questions, wh-questions and question words | [question-words.md](question-words.md) | 5–6 |
+| Complete sentences and sentence-ending punctuation | [sentence-punctuation.md](sentence-punctuation.md) | 5–8 |
 | Agreement in sentences | [sentence-agreement.md](sentence-agreement.md) | 8–10 |
 | Plurals and possessives | [plurals-and-possessives.md](plurals-and-possessives.md) | 8–9 |
 | Simple past, present and future | [simple-tenses.md](simple-tenses.md) | 8–9 |
@@ -35,7 +36,8 @@ After a mistake, identify the relevant condition and allow another try. Offer a 
 
 ### Content boundaries
 
-- Question words: choose the information sought before manipulating word order. Distinguish be questions, ordinary do/does questions and subject questions such as `Who likes apples?`; no universal “every question needs do” formula.
+- Question words: choose the information sought before manipulating word order. Distinguish general yes/no questions from special wh-questions; also distinguish be questions, ordinary do/does questions and subject questions such as `Who likes apples?`; no universal “every question needs do” formula.
+- Sentences and punctuation: explain a sentence as words that express a complete thought; compare a sentence with a fragment, noting that commands can omit the understood `you`. Teach a capital at the beginning and the meaning-based use of `.`, `?`, and `!`; a calm command may end with a full stop.
 - Agreement: find the subject head rather than the nearest noun; align pronouns with their referents. Accept singular they with `are/have`. Avoid unsupported claims that collective-noun agreement is identical in all varieties of English.
 - Possession: separate owner number from object number. Contrast `dogs`, `dog's`, `dogs'`, `children's`, `its` and `it's`. Do not treat every apostrophe-s as possession.
 - Simple tenses: present includes habits, facts and states. `will + base form` is the introductory future pattern, not the only future expression. Distinguish be from ordinary verbs and restore base forms after did/will.

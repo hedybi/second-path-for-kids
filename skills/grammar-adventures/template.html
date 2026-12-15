@@ -29,6 +29,11 @@
 #grammar-adventures .ga-feedback{min-height:3em;margin:14px 0}
 #grammar-adventures .ga-examples{display:grid;gap:14px}
 #grammar-adventures .ga-question{overflow-wrap:anywhere}
+#grammar-adventures .btn{white-space:normal;overflow-wrap:anywhere;min-height:42px;padding-block:7px}
+#grammar-adventures .viz-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+#grammar-adventures .viz-grid .btn{width:100%;min-height:48px;font-size:16px;line-height:1.4}
+#grammar-adventures .viz-grid .ga-mark{font-size:26px;font-weight:650}
+#grammar-adventures .form-select{min-width:0;max-width:100%;text-overflow:ellipsis}
 #grammar-adventures details{margin-top:16px}
 #grammar-adventures summary{color:var(--muted-foreground)}
 #grammar-adventures .ga-timeline{width:100%;height:auto;display:block}
@@ -55,7 +60,7 @@ __ENGINE_JS__
   function progress(){const m=current();return state.progress[m.id]??=( {records:{},reviews:{},index:0,reviewIndex:0,queue:[]} );}
   function persist(){
     const p=progress(),m=current();
-    const modelContent={activity:'六个语法互动',module:m.name,mode:state.mode,completed:Object.values(p.records).filter(r=>r.solved).length,total:m.questions.length,independent:Object.values(p.records).filter(E.independent).length,needsPractice:[...new Set(m.questions.filter((q,i)=>E.assisted(p.records[i])).map(q=>q.tag))]};
+    const modelContent={activity:'七个语法互动',module:m.name,mode:state.mode,completed:Object.values(p.records).filter(r=>r.solved).length,total:m.questions.length,independent:Object.values(p.records).filter(E.independent).length,needsPractice:[...new Set(m.questions.filter((q,i)=>E.assisted(p.records[i])).map(q=>q.tag))]};
     if(window.openai?.setWidgetState){try{Promise.resolve(window.openai.setWidgetState({modelContent,privateContent:state})).catch(()=>{memoryOnly=true;saveNote();});}catch{memoryOnly=true;saveNote();}}
     else {memoryOnly=true;saveNote();}
   }
@@ -101,9 +106,14 @@ __ENGINE_JS__
       <div class="ga-track" aria-label="已完成 ${done} 题，共 ${total} 题">${Array.from({length:total},(_,i)=>`<span class="ga-stop" data-done="${i<done}" aria-hidden="true">${i<done?'★':i===done?'🐰':'○'}</span>`).join('')}</div>
       <div class="progress" role="progressbar" aria-label="本轮完成进度" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${total}"><div class="progress-bar" style="width:${100*done/total}%"></div></div>
       <h3 class="ga-question">${html(q.prompt)}</h3>
-      <div class="viz-grid">${q.options.map((o,i)=>btn(o,'answer',o,r.solved?'disabled':`aria-pressed="${r.attempts.at(-1)===o}"`)).join('')}</div>
+      <div class="viz-grid">${q.options.map(o=>btn(o,'answer',o,`${r.solved?'disabled':''} aria-pressed="${r.attempts.at(-1)===o}"`)).join('')}</div>
       <div class="ga-feedback" aria-live="polite">${r.solved?`<strong>${E.independent(r)?'⭐ 首次独立答对':'🌱 通过提示或重试完成'}</strong><p>${html(q.explain)}</p>`:r.attempts.length?`<strong>还没找到合适的搭配，再试试。</strong><p>${html(q.hint)}</p>`:r.hinted?`<p>线索：${html(q.hint)}</p>`:'<p>慢慢看，找到线索再选择。</p>'}</div>
       <div class="viz-controls">${btn('给我一条线索','hint','',r.solved?'disabled':'')}${btn(done===total-1?'完成这一轮':'下一题 →','next','',r.solved?'':'disabled')}</div>`;
+    const names={'.':'句号','?':'问号','!':'感叹号',',':'逗号'};
+    content.querySelectorAll('[data-action="answer"]').forEach(b=>{
+      const mark=b.dataset.value;
+      if(Object.hasOwn(names,mark)){b.classList.add('ga-mark');b.setAttribute('aria-label',mark+' '+names[mark]);}
+    });
   }
   function prepareReview(all=false){const m=current(),p=progress();p.queue=all?m.transfer.map((_,i)=>i):E.review(m.questions,m.transfer,p.records);p.reviews={};p.reviewIndex=0;state.mode='review';}
   root.addEventListener('change',e=>{
