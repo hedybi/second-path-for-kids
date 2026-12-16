@@ -1,0 +1,133 @@
+name: Verify public English lessons
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-english-pages.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Check the published HTML and exercise the English lessons in Chrome
+        shell: python
+        run: |
+          from hashlib import sha256
+          import json, subprocess, time, urllib.request, urllib.error
+          base = 'https://hedybi.github.io/second-path-for-kids/'
+          files = {
+              'subject-maps.html': 'b52e45ebacceceb0d3380ee58763dcdf1ff8273b0c1e800b63f84fa677d4ce73',
+              'skills/grammar-adventures/question-words.html': '69bdfa9af8c26adaaacf777fe13e30f4fb1455712ee2054061312107a06fe619',
+              'skills/grammar-adventures/sentence-punctuation.html': 'd1b50559c7834d11176afb767fe335bb0d833c1e519faa9776cdd4238021296c'
+          }
+          for path,expected in files.items():
+              for suffix in ['', '?v=b0d79db']:
+                  with urllib.request.urlopen(base + path + suffix, timeout=15) as response:
+                      raw = response.read()
+                      actual = sha256(raw).hexdigest()
+                      print('HTTP',response.status, path+suffix, len(raw), actual, flush=True)
+                      if actual == expected:
+                          break
+              assert actual == expected, path + ' has unexpected content'
+          driver = subprocess.Popen(['chromedriver','--port=9515'])
+          def request(path, body=None):
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request('http://127.0.0.1:9515/'+path,data,{'Content-Type':'application/json'})
+              try:
+                  with urllib.request.urlopen(req,timeout=28) as r:
+                      return json.load(r)['value']
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError(e.read().decode()[:800]) from None
+          try:
+              for _ in range(50):
+                  try:
+                      if request('status')['ready']: break
+                  except OSError: time.sleep(.1)
+              opts = {'args':['--headless=new','--disable-dev-shm-usage','--window-size=1280,900','--lang=zh-CN']}
+              session = request('session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','goog:chromeOptions':opts}}})
+              print('Chrome',session['capabilities']['browserVersion'],flush=True)
+              def run(path,body):
+                  return request('session/'+session['sessionId']+'/'+path,body)
+              def js(script):
+                  return run('execute/sync',{'script':script,'args':[]})
+              def wait_for(script):
+                  for _ in range(50):
+                      value = js(script)
+                      if value: return value
+                      time.sleep(.15)
+                  raise RuntimeError('Timed out on '+script)
+              run('url',{'url':base+'subject-maps.html'})
+              wait_for("return document.querySelectorAll('.topic-node').length === 503")
+              paths = js("""
+                const one=s=>document.querySelector(s)
+                one('#tab-english').click()
+                if(document.querySelectorAll('.topic-node').length!==286)throw Error('English map')
+                one('[data-lang=zh]').click()
+                const urls=Array.from(document.querySelectorAll('#grammarGames a'),a=>a.href)
+                if(urls.length!==8||one('#grammarGames').hidden)throw Error('English links')
+                const tests=[['一般疑问句',0],['特殊疑问句',0],['什么是句子',1],['标点符号',1]]
+                for(const lang of ['en','zh']){
+                  one('[data-lang='+lang+']').click()
+                  for(const [term,n] of tests){
+                    const box=one('#search')
+                    box.value=term
+                    box.dispatchEvent(new Event('input',{bubbles:true}))
+                    if(!Array.from(document.querySelectorAll('#topicDetail a'),a=>a.href).includes(urls[n]))throw Error('Search: '+term)
+                  }
+                }
+                return urls.slice(0,2)
+              """)
+              assert paths == [base+p for p in list(files)[1:]], paths
+              print('PASS English map, 286 topics, 8 activities and search in both languages',flush=True)
+              for idx,url in enumerate(paths):
+                  run('goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':390,'height':844,'mobile':True,'deviceScaleFactor':1}})
+                  run('url',{'url':url})
+                  wait_for("return document.querySelector('iframe')?.getAttribute('srcdoc')?.length>2000")
+                  run('frame',{'id':0})
+                  wait_for("return document.querySelector('#ga-lesson')?.options.length===5")
+                  result=js("""
+                    const one=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
+                    const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+                    const click=s=>{const b=one(s);check(b&&!b.disabled&&b.getClientRects().length,'inactive '+s);b.click()}
+                    const m=JSON.parse(one('#ga-data').textContent)[Number(one('#ga-module').value)]
+                    const widths=()=>check(document.documentElement.scrollWidth<=innerWidth+2,'overflow '+document.documentElement.scrollWidth+' vs '+innerWidth)
+                    let examples=0
+                    m.lessons.forEach((lesson,i)=>{
+                      check(one('#ga-content h3').textContent===lesson.title,'lesson '+i)
+                      lesson.variants.forEach((v,j)=>{
+                        click('[data-action="variant"][data-value="'+j+'"]')
+                        check(one('.ga-sentence').textContent.trim()===v.sentence,'sentence '+j)
+                        widths()
+                        examples++
+                      })
+                      if(i<4)click('[data-action="lesson"][data-value="'+(i+1)+'"]')
+                    })
+                    click('[data-action="start"]')
+                    const answer=(item,i,assisted)=>{
+                      check(one('.ga-question').textContent===item.prompt,'prompt '+i)
+                      const options=()=>all('[data-action="answer"]')
+                      check(one('[data-action="next"]').disabled,'early next')
+                      if(assisted&&i===0){
+                        options().find(b=>b.dataset.value!==item.answer).click()
+                        check(one('.ga-feedback').textContent.includes(item.hint),'no retry')
+                      }
+                      if(assisted&&i===1)click('[data-action="hint"]')
+                      widths()
+                      options().find(b=>b.dataset.value===item.answer).click()
+                      check(options().every(b=>b.disabled)&&one('.ga-feedback').textContent.includes(item.explain),'feedback '+i)
+                      click('[data-action="next"]')
+                    }
+                    m.questions.forEach((q,i)=>answer(q,i,true))
+                    check(one('#ga-content').textContent.includes('完成 12 / 12 题')&&one('#ga-content').textContent.includes('首次独立答对 10 题'),'score')
+                    click('[data-action="review"]')
+                    const tags=new Set(m.questions.slice(0,2).map(o=>o.tag))
+                    const review=m.transfer.filter(o=>tags.has(o.tag))
+                    review.forEach((q,i)=>answer(q,i,false))
+                    check(one('#ga-content').textContent.includes('换句练习完成'),'review')
+                    return [m.id,examples,m.questions.length,review.length,innerWidth]
+                  """)
+                  assert result[0]==['question-words','sentence-punctuation'][idx],result
+                  print('PASS lesson, examples, core, targeted review, frame width',result,flush=True)
+                  run('frame',{'id':None})
+          finally:
+              driver.terminate()
