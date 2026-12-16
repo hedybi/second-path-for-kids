@@ -1,0 +1,10 @@
+# The module guides stay on GitHub. Jekyll would otherwise give each guide
+# the same output path as its interactive HTML lesson.
+exclude:
+  - skills/grammar-adventures/question-words.md
+  - skills/grammar-adventures/sentence-punctuation.md
+  - skills/grammar-adventures/sentence-agreement.md
+  - skills/grammar-adventures/plurals-and-possessives.md
+  - skills/grammar-adventures/simple-tenses.md
+  - skills/grammar-adventures/standard-verb-forms.md
+  - skills/grammar-adventures/progressive-tenses.md
