@@ -8,6 +8,8 @@ Seven ready-to-play English grammar modules for **Second Path**, with Chinese ex
 
 Use a module’s **Play** link to open it directly, or choose a module in the shared game. Explore **动画课堂与实验** (lessons and sentence experiments), then try **线索闯关** (12 questions). **错题换句练** gives new examples for topics that needed hints or retries. Each module has five short lessons. There is no timer or penalty for mistakes.
 
+In Grammar Adventures, children can use hints and try again until they answer correctly and unlock the next question.
+
 | Module | Reference ages | Play |
 | --- | --- | --- |
 | [Yes/No & Wh-Questions](question-words.md) | 5–6 | [Play](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/question-words.html) |

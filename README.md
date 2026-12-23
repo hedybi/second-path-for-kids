@@ -64,6 +64,8 @@ The page supports English and Chinese, search and filters, topic descriptions, p
 
 Open the **English** tab and choose either activity under **Interactive games**. Each activity uses Chinese explanations, English examples, five short lessons and 12 practice questions. Hints and retries lead to new examples on the same topic.
 
+In Grammar Adventures, children can use hints and try again until they answer correctly and unlock the next question.
+
 | Activity | Try it together |
 | --- | --- |
 | [Yes/No & Wh-Questions](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/question-words.html) | Ask *Is the rabbit in the garden?* and *Where is the rabbit?* Which one needs a place as the answer? |
