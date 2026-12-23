@@ -2021,6 +2021,8 @@ html&gt;body{padding:0}&lt;/style&gt;
 #grammar-adventures .ga-heading{padding-right:90px;margin-bottom:16px}
 #grammar-adventures .ga-heading h2{margin:0 0 8px}
 #grammar-adventures .ga-space{margin-top:18px}
+#grammar-adventures .ga-guide{display:flex;align-items:baseline;gap:8px;margin:12px 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--blue) 10%,var(--background));line-height:1.6}
+#grammar-adventures .ga-guide strong{display:inline-block}
 #grammar-adventures .ga-scene{text-align:center;display:grid;gap:14px;padding:14px 0}
 #grammar-adventures .ga-sentence{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:8px}
 #grammar-adventures .ga-sentence h2{margin:0;overflow-wrap:anywhere}
@@ -2111,6 +2113,10 @@ if(typeof module!==&#x27;undefined&#x27;&amp;&amp;module.exports)module.exports=
   }
   function saveNote(){root.querySelector(&#x27;#ga-save&#x27;).textContent=memoryOnly?&#x27;本次进度暂存在当前页面；关闭后可能丢失。参考年龄不是期限。&#x27;:&#x27;参考年龄不是期限。记录保存在当前聊天或浏览器，不跨设备同步。&#x27;;}
   function btn(label,action,value=&#x27;&#x27;,extra=&#x27;&#x27;){return `&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-action=&quot;${action}&quot; data-value=&quot;${html(value)}&quot; ${extra}&gt;${html(label)}&lt;/button&gt;`;}
+  function guide(action,last=false){
+    const rule=last?&#x27;做对了就能点「完成这一轮」啦！&#x27;:&#x27;做对了才能进入下一题哦！&#x27;;
+    return `&lt;p class=&quot;ga-guide&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;💡&lt;/span&gt;&lt;span&gt;${html(action)}&lt;strong&gt;${html(rule)}&lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;`;
+  }
   function render(motion=false,previous=&#x27;&#x27;){
     const m=current();select.value=state.module;
     root.querySelectorAll(&#x27;[data-mode]&#x27;).forEach(b=&gt;b.setAttribute(&#x27;aria-pressed&#x27;,String(b.dataset.mode===state.mode)));
@@ -2122,7 +2128,8 @@ if(typeof module!==&#x27;undefined&#x27;&amp;&amp;module.exports)module.exports=
     const before=previous.split(&#x27; &#x27;);
     const sentence=v.sentence.split(&#x27; &#x27;).map((w,i)=&gt;`&lt;span${previous&amp;&amp;before[i]!==w?&#x27; class=&quot;ga-change&quot;&#x27;:&#x27;&#x27;}&gt;${html(w)}&lt;/span&gt;`).join(&#x27; &#x27;);
     const timeline=[&#x27;simple-tenses&#x27;,&#x27;progressive-tenses&#x27;].includes(m.id)&amp;&amp;state.lesson&lt;2?`&lt;svg class=&quot;ga-timeline&quot; viewBox=&quot;0 0 600 48&quot; role=&quot;img&quot; aria-label=&quot;过去、现在、将来三个时间位置&quot;&gt;&lt;line x1=&quot;50&quot; y1=&quot;12&quot; x2=&quot;550&quot; y2=&quot;12&quot;/&gt;&lt;circle cx=&quot;${/yesterday|last |was |were |walked|went/.test(v.sentence)?70:/will /.test(v.sentence)?530:300}&quot; cy=&quot;12&quot; r=&quot;7&quot;/&gt;&lt;text x=&quot;70&quot; y=&quot;42&quot; text-anchor=&quot;middle&quot;&gt;过去&lt;/text&gt;&lt;text x=&quot;300&quot; y=&quot;42&quot; text-anchor=&quot;middle&quot;&gt;现在&lt;/text&gt;&lt;text x=&quot;530&quot; y=&quot;42&quot; text-anchor=&quot;middle&quot;&gt;将来&lt;/text&gt;&lt;/svg&gt;`:&#x27;&#x27;;
-    content.innerHTML=`&lt;div class=&quot;ga-space viz-row&quot;&gt;&lt;span class=&quot;viz-badge&quot;&gt;${html(m.en)}&lt;/span&gt;&lt;span&gt;小课 ${state.lesson+1} / ${m.lessons.length}&lt;/span&gt;&lt;/div&gt;
+    content.innerHTML=`${guide(&#x27;先点下面的按钮换例句，再点「线索闯关」答题。&#x27;)}
+      &lt;div class=&quot;ga-space viz-row&quot;&gt;&lt;span class=&quot;viz-badge&quot;&gt;${html(m.en)}&lt;/span&gt;&lt;span&gt;小课 ${state.lesson+1} / ${m.lessons.length}&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;viz-controls ga-space&quot;&gt;&lt;label class=&quot;form-label&quot;&gt;选择小课 &lt;select class=&quot;form-select&quot; id=&quot;ga-lesson&quot;&gt;${m.lessons.map((x,i)=&gt;`&lt;option value=&quot;${i}&quot; ${i===state.lesson?&#x27;selected&#x27;:&#x27;&#x27;}&gt;${i+1}. ${html(x.title)}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
       &lt;h3&gt;${html(l.title)}&lt;/h3&gt;&lt;p&gt;${html(l.clue)}&lt;/p&gt;
       &lt;div class=&quot;viz-controls&quot;&gt;${l.variants.map((x,i)=&gt;btn(x.label,&#x27;variant&#x27;,i,`aria-pressed=&quot;${i===state.variant}&quot;`)).join(&#x27;&#x27;)}&lt;/div&gt;
@@ -2152,7 +2159,7 @@ if(typeof module!==&#x27;undefined&#x27;&amp;&amp;module.exports)module.exports=
       &lt;div class=&quot;progress&quot; role=&quot;progressbar&quot; aria-label=&quot;本轮完成进度&quot; aria-valuenow=&quot;${done}&quot; aria-valuemin=&quot;0&quot; aria-valuemax=&quot;${total}&quot;&gt;&lt;div class=&quot;progress-bar&quot; style=&quot;width:${100*done/total}%&quot;&gt;&lt;/div&gt;&lt;/div&gt;
       &lt;h3 class=&quot;ga-question&quot;&gt;${html(q.prompt)}&lt;/h3&gt;
       &lt;div class=&quot;viz-grid&quot;&gt;${q.options.map(o=&gt;btn(o,&#x27;answer&#x27;,o,`${r.solved?&#x27;disabled&#x27;:&#x27;&#x27;} aria-pressed=&quot;${r.attempts.at(-1)===o}&quot;`)).join(&#x27;&#x27;)}&lt;/div&gt;
-      &lt;div class=&quot;ga-feedback&quot; aria-live=&quot;polite&quot;&gt;${r.solved?`&lt;strong&gt;${E.independent(r)?&#x27;⭐ 首次独立答对&#x27;:&#x27;🌱 通过提示或重试完成&#x27;}&lt;/strong&gt;&lt;p&gt;${html(q.explain)}&lt;/p&gt;`:r.attempts.length?`&lt;strong&gt;还没找到合适的搭配，再试试。&lt;/strong&gt;&lt;p&gt;${html(q.hint)}&lt;/p&gt;`:r.hinted?`&lt;p&gt;线索：${html(q.hint)}&lt;/p&gt;`:&#x27;&lt;p&gt;慢慢看，找到线索再选择。&lt;/p&gt;&#x27;}&lt;/div&gt;
+      &lt;div class=&quot;ga-feedback&quot; aria-live=&quot;polite&quot;&gt;${r.solved?`&lt;strong&gt;${E.independent(r)?&#x27;⭐ 首次独立答对&#x27;:&#x27;🌱 通过提示或重试完成&#x27;}&lt;/strong&gt;&lt;p&gt;${html(q.explain)}&lt;/p&gt;`:r.attempts.length?`&lt;strong&gt;没关系，看看线索，再选一次吧！&lt;/strong&gt;&lt;p&gt;${html(q.hint)}&lt;/p&gt;`:r.hinted?`&lt;p&gt;线索：${html(q.hint)}&lt;/p&gt;`:guide(&#x27;读一读题目，选一个答案。&#x27;,done===total-1)}&lt;/div&gt;
       &lt;div class=&quot;viz-controls&quot;&gt;${btn(&#x27;给我一条线索&#x27;,&#x27;hint&#x27;,&#x27;&#x27;,r.solved?&#x27;disabled&#x27;:&#x27;&#x27;)}${btn(done===total-1?&#x27;完成这一轮&#x27;:&#x27;下一题 →&#x27;,&#x27;next&#x27;,&#x27;&#x27;,r.solved?&#x27;&#x27;:&#x27;disabled&#x27;)}&lt;/div&gt;`;
     const names={&#x27;.&#x27;:&#x27;句号&#x27;,&#x27;?&#x27;:&#x27;问号&#x27;,&#x27;!&#x27;:&#x27;感叹号&#x27;,&#x27;,&#x27;:&#x27;逗号&#x27;};
     content.querySelectorAll(&#x27;[data-action=&quot;answer&quot;]&#x27;).forEach(b=&gt;{

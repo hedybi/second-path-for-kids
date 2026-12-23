@@ -15,6 +15,8 @@
 #grammar-adventures .ga-heading{padding-right:90px;margin-bottom:16px}
 #grammar-adventures .ga-heading h2{margin:0 0 8px}
 #grammar-adventures .ga-space{margin-top:18px}
+#grammar-adventures .ga-guide{display:flex;align-items:baseline;gap:8px;margin:12px 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--blue) 10%,var(--background));line-height:1.6}
+#grammar-adventures .ga-guide strong{display:inline-block}
 #grammar-adventures .ga-scene{text-align:center;display:grid;gap:14px;padding:14px 0}
 #grammar-adventures .ga-sentence{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:8px}
 #grammar-adventures .ga-sentence h2{margin:0;overflow-wrap:anywhere}
@@ -104,6 +106,10 @@ if(typeof module!=='undefined'&&module.exports)module.exports=GrammarEngine;
   }
   function saveNote(){root.querySelector('#ga-save').textContent=memoryOnly?'本次进度暂存在当前页面；关闭后可能丢失。参考年龄不是期限。':'参考年龄不是期限。记录保存在当前聊天或浏览器，不跨设备同步。';}
   function btn(label,action,value='',extra=''){return `<button type="button" class="btn" data-action="${action}" data-value="${html(value)}" ${extra}>${html(label)}</button>`;}
+  function guide(action,last=false){
+    const rule=last?'做对了就能点「完成这一轮」啦！':'做对了才能进入下一题哦！';
+    return `<p class="ga-guide"><span aria-hidden="true">💡</span><span>${html(action)}<strong>${html(rule)}</strong></span></p>`;
+  }
   function render(motion=false,previous=''){
     const m=current();select.value=state.module;
     root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
@@ -115,7 +121,8 @@ if(typeof module!=='undefined'&&module.exports)module.exports=GrammarEngine;
     const before=previous.split(' ');
     const sentence=v.sentence.split(' ').map((w,i)=>`<span${previous&&before[i]!==w?' class="ga-change"':''}>${html(w)}</span>`).join(' ');
     const timeline=['simple-tenses','progressive-tenses'].includes(m.id)&&state.lesson<2?`<svg class="ga-timeline" viewBox="0 0 600 48" role="img" aria-label="过去、现在、将来三个时间位置"><line x1="50" y1="12" x2="550" y2="12"/><circle cx="${/yesterday|last |was |were |walked|went/.test(v.sentence)?70:/will /.test(v.sentence)?530:300}" cy="12" r="7"/><text x="70" y="42" text-anchor="middle">过去</text><text x="300" y="42" text-anchor="middle">现在</text><text x="530" y="42" text-anchor="middle">将来</text></svg>`:'';
-    content.innerHTML=`<div class="ga-space viz-row"><span class="viz-badge">${html(m.en)}</span><span>小课 ${state.lesson+1} / ${m.lessons.length}</span></div>
+    content.innerHTML=`${guide('先点下面的按钮换例句，再点「线索闯关」答题。')}
+      <div class="ga-space viz-row"><span class="viz-badge">${html(m.en)}</span><span>小课 ${state.lesson+1} / ${m.lessons.length}</span></div>
       <div class="viz-controls ga-space"><label class="form-label">选择小课 <select class="form-select" id="ga-lesson">${m.lessons.map((x,i)=>`<option value="${i}" ${i===state.lesson?'selected':''}>${i+1}. ${html(x.title)}</option>`).join('')}</select></label></div>
       <h3>${html(l.title)}</h3><p>${html(l.clue)}</p>
       <div class="viz-controls">${l.variants.map((x,i)=>btn(x.label,'variant',i,`aria-pressed="${i===state.variant}"`)).join('')}</div>
@@ -145,7 +152,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=GrammarEngine;
       <div class="progress" role="progressbar" aria-label="本轮完成进度" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${total}"><div class="progress-bar" style="width:${100*done/total}%"></div></div>
       <h3 class="ga-question">${html(q.prompt)}</h3>
       <div class="viz-grid">${q.options.map(o=>btn(o,'answer',o,`${r.solved?'disabled':''} aria-pressed="${r.attempts.at(-1)===o}"`)).join('')}</div>
-      <div class="ga-feedback" aria-live="polite">${r.solved?`<strong>${E.independent(r)?'⭐ 首次独立答对':'🌱 通过提示或重试完成'}</strong><p>${html(q.explain)}</p>`:r.attempts.length?`<strong>还没找到合适的搭配，再试试。</strong><p>${html(q.hint)}</p>`:r.hinted?`<p>线索：${html(q.hint)}</p>`:'<p>慢慢看，找到线索再选择。</p>'}</div>
+      <div class="ga-feedback" aria-live="polite">${r.solved?`<strong>${E.independent(r)?'⭐ 首次独立答对':'🌱 通过提示或重试完成'}</strong><p>${html(q.explain)}</p>`:r.attempts.length?`<strong>没关系，看看线索，再选一次吧！</strong><p>${html(q.hint)}</p>`:r.hinted?`<p>线索：${html(q.hint)}</p>`:guide('读一读题目，选一个答案。',done===total-1)}</div>
       <div class="viz-controls">${btn('给我一条线索','hint','',r.solved?'disabled':'')}${btn(done===total-1?'完成这一轮':'下一题 →','next','',r.solved?'':'disabled')}</div>`;
     const names={'.':'句号','?':'问号','!':'感叹号',',':'逗号'};
     content.querySelectorAll('[data-action="answer"]').forEach(b=>{
