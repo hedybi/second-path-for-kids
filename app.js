@@ -115,7 +115,6 @@ function render(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';documen
  $('.brand>span').innerHTML=`${t('Second Path','第二路径')}<small>Lianghuan Bi(Hedy Bi)</small>`;
  $('.brand').setAttribute('aria-label',t('Second Path home','第二路径首页'));$('#topicDetail').setAttribute('aria-label',t('Topic details','知识点详情'));
  $('#designer').textContent=t('Designed by Lianghuan Bi(Hedy Bi)','设计：Lianghuan Bi(Hedy Bi)');
- $('#changelog').textContent=t('Changelog ↗','更新日志 ↗');
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  document.querySelectorAll('[data-subject]').forEach(b=>{const on=b.dataset.subject===subject;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;b.innerHTML=`${subjectLabel(b.dataset.subject)} <span>${data.counts[b.dataset.subject]}</span>`;});
  $('#subjectPanel').setAttribute('aria-labelledby',subject==='Mathematics'?'tab-math':'tab-english');
