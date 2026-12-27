@@ -64,7 +64,7 @@ assert(!/<script[^>]+src=/.test(html));assert(!/<link[^>]+rel="stylesheet"/.test
 // Exercise the actual render/search functions with a minimal DOM adapter.
 // This checks generated UI content and state transitions, not browser layout.
 const elements=new Map();
-function element(dataset={}){return {dataset,attributes:{},listeners:{},textContent:'',innerHTML:'',value:'',style:{},classList:{toggle(){}},setAttribute(k,v){this.attributes[k]=v;},addEventListener(k,fn){const previous=this.listeners[k];this.listeners[k]=e=>{previous?.(e);fn(e);};},click(){this.listeners.click?.({target:this});},querySelectorAll(){return [];},querySelector(s){return get(s);},scrollTo(){},scrollIntoView(){},focus(){}};}
+function element(dataset={}){return {dataset,attributes:{},listeners:{},textContent:'',innerHTML:'',value:'',style:{},classList:{toggle(){}},setAttribute(k,v){this.attributes[k]=v;},addEventListener(k,fn){const previous=this.listeners[k];this.listeners[k]=e=>{previous?.(e);fn(e);};},click(){this.listeners.click?.({target:this});},querySelectorAll(){return [];},querySelector(s){return get(s);},clientWidth:320,scrollTo(arg){this.lastScroll=arg;},scrollIntoView(){this.scrolled=true;},focus(){this.focused=true;}};}
 const tabs=['Mathematics','English'].map(subject=>element({subject}));
 const compareTabs=['Mathematics','English'].map(subject=>element({compare:subject}));
 const bnuTab=element({bnuCompare:true});
@@ -109,6 +109,78 @@ vm.runInContext("chooseSubject('Mathematics')",sandbox);
 get('#search').listeners.input({target:{value:'三角形全等'}});
 assert.equal(vm.runInContext('visible().length',sandbox),1);
 assert(get('#topicDetail').innerHTML.includes('三角形全等（12岁起）'));
+// The original layout could match a topic but leave it far off-screen.
+const searchBox=get('#search'),results=get('#searchResults');
+const typeQuery=(value,isComposing=false)=>{
+ searchBox.value=value;
+ searchBox.listeners.input({target:searchBox,isComposing});
+};
+assert.match(results.innerHTML,/三角形全等（12岁起）/);
+assert.match(get('#mapCanvas').innerHTML,/class="topic-node"[^>]*left:22px/);
+assert.equal(get('#searchButton').textContent,'搜索');
+assert.match(html,/<button[^>]*id="searchButton"[^>]*type="submit"/);
+assert.match(html,/<button[^>]*id="reset"[^>]*type="button"/);
+const submitSearch=()=>{let prevented=false;get('#topicSearch').listeners.submit({preventDefault(){prevented=true;}});assert(prevented);};
+typeQuery('三角形　全等');
+assert.equal(vm.runInContext('visible().length',sandbox),1);
+searchBox.listeners.compositionstart();
+typeQuery('fen',true);
+submitSearch();
+assert.match(results.innerHTML,/三角形全等/,'IME candidates do not replace results');
+searchBox.value='分数';
+searchBox.listeners.compositionend({target:searchBox});
+assert.match(results.innerHTML,/分数/);
+assert.equal(vm.runInContext('visible().length',sandbox),101);
+assert(get('#counts').textContent.includes('101'));
+assert(get('#counts').textContent.includes('数学'));
+assert(results.innerHTML.includes('data-result='));
+assert.match(results.innerHTML,/data-more/);
+submitSearch();
+assert.equal(searchBox.value,'分数');
+assert.equal(results.scrolled,true);
+const pickResult=dataset=>results.listeners.click({target:{closest:()=>({dataset})}});
+const firstList=results.innerHTML;
+pickResult({more:'1'});assert.notEqual(results.innerHTML,firstList);
+pickResult({more:'-1'});assert.equal(results.innerHTML,firstList);
+const second=[...firstList.matchAll(/data-result="([^"]+)"/g)][1][1];
+pickResult({result:second});
+assert.equal(vm.runInContext('selected',sandbox),second);
+assert(get('#topicDetail').innerHTML.includes(zh[second].name));
+assert(get('#topicDetail').scrolled);
+get('#topicDetail').scrolled=false;
+for(const text of ['分数 加法','分数的加减法','乘法口诀','一元一次方程','勾股定理',' ＦＲＡＣＴＩＯＮＳ ','fraction   addition']){
+ typeQuery(text);
+ assert(vm.runInContext('visible().length',sandbox)>0,text);
+ assert(results.innerHTML.includes('data-result='),text);
+}
+typeQuery('一元一次方程');
+submitSearch();
+assert(get('#topicDetail').scrolled);
+assert.deepEqual([get('#mapViewport').lastScroll.left,get('#mapViewport').lastScroll.top],[0,0]);
+assert.match(get('#topicDetail').innerHTML,/解一元一次方程/);
+typeQuery('不存在的知识点<svg onload=x>');
+assert.equal(vm.runInContext('visible().length',sandbox),0);
+assert.match(results.innerHTML,/没有找到/);
+assert(!results.innerHTML.includes('<svg onload=x>'));
+typeQuery('一般疑问句');
+assert.match(results.innerHTML,/data-scope="English"/);
+pickResult({scope:'English'});
+assert.equal(tabs[1].attributes['aria-selected'],'true');
+assert.equal(searchBox.value,'一般疑问句');
+assert.match(results.innerHTML,/一般疑问句与特殊疑问句/);
+tabs[0].click();
+vm.runInContext("domain='Geometry'",sandbox);
+typeQuery('一元一次方程');
+assert.match(results.innerHTML,/data-scope="Mathematics"/);
+pickResult({scope:'Mathematics'});
+assert.match(results.innerHTML,/解一元一次方程/);
+typeQuery('');
+assert(results.hidden);
+assert.equal(vm.runInContext('visible().length',sandbox),503);
+for(const [subject,name] of [['Mathematics','maths'],['English','English']]){
+ assert(vm.runInContext(`data.topics.filter(n=>n.subject==='${subject}').every(n=>[n.name, data.zh[n.id].name, n.id].every(term=>findTopics(n.subject,'',term).some(hit=>hit.id===n.id)))`,sandbox),name+' topics should be searchable by either title and ID');
+}
+console.log('PASS: all 789 topics by both titles and ID, result pages, details, Chinese input, combined terms, filters, other subject, submit, clear and empty results.');
 get('#reset').listeners.click();
 assert.equal(vm.runInContext('visible().length',sandbox),503);
 tabs[1].listeners.click();

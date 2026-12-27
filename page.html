@@ -7,7 +7,13 @@
 <div class="intro"><p class="eyebrow">MARBLE SKILL TAXONOMY</p><h1 id="pageTitle">Explore the subject maps</h1><p id="introText">Browse the original topics and see how they connect.</p></div>
 <div class="subject-tabs" role="tablist" aria-label="Subjects / 学科"><button role="tab" id="tab-math" data-subject="Mathematics" aria-controls="subjectPanel" aria-selected="true">Mathematics <span>503</span></button><button role="tab" id="tab-english" data-subject="English" aria-controls="subjectPanel" aria-selected="false" tabindex="-1">English <span>286</span></button><button role="tab" id="tab-sh-math" data-compare="Mathematics" aria-controls="comparisonPanel" aria-selected="false" tabindex="-1">Shanghai maths comparison</button><button role="tab" id="tab-sh-english" data-compare="English" aria-controls="comparisonPanel" aria-selected="false" tabindex="-1">Shanghai English comparison</button><button role="tab" id="tab-bnu-compare" data-bnu-compare aria-controls="bnuComparisonPanel" aria-selected="false" tabindex="-1">BNU maths comparison</button></div>
 <section id="subjectPanel" role="tabpanel" aria-labelledby="tab-math">
-<div class="toolbar"><label class="search-label"><span id="searchLabel">Find a topic</span><input id="search" type="search" placeholder="Try fractions, spelling…" autocomplete="off"></label><button id="reset" class="quiet">Reset view</button><p id="counts" role="status" aria-live="polite"></p></div>
+<form class="toolbar" role="search" id="topicSearch">
+  <label class="search-label"><span id="searchLabel">Find a topic</span><input id="search" type="search" placeholder="Try fractions, spelling…" autocomplete="off" enterkeyhint="search" aria-controls="searchResults mapCanvas" aria-describedby="counts"></label>
+  <button id="searchButton" type="submit">Search</button>
+  <button id="reset" type="button" class="quiet">Reset</button>
+  <p id="counts" role="status" aria-live="polite" aria-atomic="true"></p>
+</form>
+<section id="searchResults" aria-label="Search results" tabindex="-1" hidden></section>
 <p class="reading-note" id="readingNote"></p>
 <section id="grammarGames" class="grammar-games" hidden></section>
 <div id="marbleExplorer" class="explorer"><aside class="domain-nav"><h2 id="domainTitle">Domains</h2><div id="domains"></div></aside><section class="map-region"><div class="map-caption"><p id="mapHint"></p><div class="legend"><span><i></i><b id="hardLabel">Required</b></span><span><i class="soft"></i><b id="softLabel">Helpful</b></span></div></div><div id="mapViewport" tabindex="0" role="region" aria-label="Scrollable skill map"><div id="mapCanvas"></div></div><p id="mapFootnote" class="muted"></p></section><aside id="topicDetail" class="topic-detail" aria-label="Topic details"></aside></div>
@@ -15,7 +21,7 @@
 <section id="comparisonPanel" class="comparison" role="tabpanel" aria-labelledby="tab-sh-math" hidden></section>
 <section id="bnuComparisonPanel" class="comparison" role="tabpanel" aria-labelledby="tab-bnu-compare" hidden></section>
 </main>
-<footer><p id="provenance"></p><p id="designer">Designed by Lianghuan Bi(Hedy Bi)</p><p><a href="https://github.com/withmarbleapp/os-taxonomy" target="_blank" rel="noopener">Marble Skill Taxonomy · GitHub ↗</a> · © Generative Spark, Inc. (Marble) · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p></footer>
+<footer><p id="provenance"></p><p><span id="designer">Designed by Lianghuan Bi(Hedy Bi)</span> · <a id="changelog" href="https://github.com/hedybi/second-path-for-kids/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog ↗</a></p><p><a href="https://github.com/withmarbleapp/os-taxonomy" target="_blank" rel="noopener">Marble Skill Taxonomy · GitHub ↗</a> · © Generative Spark, Inc. (Marble) · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p></footer>
 <noscript>This map needs JavaScript. 此地图需要启用 JavaScript。</noscript>
 <script id="mapData" type="application/json">/* MAP_DATA */</script>
 <script id="bnuData" type="application/json">/* BNU_DATA */</script>
