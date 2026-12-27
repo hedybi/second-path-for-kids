@@ -1,0 +1,121 @@
+name: Check map search with Enter and button clicks
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-map-search.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Test the public topic finder on desktop and mobile Chrome
+        shell: python
+        run: |
+          from hashlib import sha256
+          import json, subprocess, time, urllib.request, urllib.error
+          base = 'https://hedybi.github.io/second-path-for-kids/'
+          url = base+'subject-maps.html'
+          with urllib.request.urlopen(url, timeout=20) as response:
+              actual=sha256(response.read()).hexdigest()
+              print('HTTP',response.status,'subject-maps.html',actual,flush=True)
+              assert actual=='a00cefbee17165b5d9586af35756ff3b01f9f0685df6cea9dbe92dcd0c9fe183'
+          with urllib.request.urlopen(base+'CHANGELOG.html', timeout=20) as response:
+              note=response.read().decode()
+              print('HTTP',response.status,'CHANGELOG.html',flush=True)
+              assert all(word in note for word in ['Yikai Tang','2026-12-27','12 月 27 日','搜索','按回车'])
+              print('PASS public changelog thanks Yikai Tang',flush=True)
+          driver = subprocess.Popen(['chromedriver','--port=9515'])
+          def request(path, body=None):
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request('http://127.0.0.1:9515/'+path,data,{'Content-Type':'application/json'})
+              try:
+                  with urllib.request.urlopen(req,timeout=28) as r:
+                      return json.load(r)['value']
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError(e.read().decode()[:800]) from None
+          try:
+              for _ in range(50):
+                  try:
+                      if request('status')['ready']: break
+                  except OSError: time.sleep(.1)
+              opts = {'args':['--headless=new','--disable-dev-shm-usage','--window-size=1280,900','--lang=zh-CN']}
+              session = request('session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','goog:chromeOptions':opts}}})
+              print('Chrome',session['capabilities']['browserVersion'],flush=True)
+              def run(path,body):
+                  return request('session/'+session['sessionId']+'/'+path,body)
+              def js(script):
+                  return run('execute/sync',{'script':script,'args':[]})
+              def wait_for(script):
+                  for _ in range(50):
+                      value = js(script)
+                      if value: return value
+                      time.sleep(.15)
+                  raise RuntimeError('Timed out on '+script)
+              def element(selector):
+                  return next(iter(run('element',{'using':'css selector','value':selector}).values()))
+              def click(selector):
+                  run('element/'+element(selector)+'/click',{})
+              def keys(value):
+                  run('element/'+element('#search')+'/value',{'text':value})
+              def verify(expr, label):
+                  assert js('return !!('+expr+')'), label+' '+str(js("return [document.querySelector('#counts').innerText,document.activeElement.tagName,document.querySelector('#topicDetail h2')?.innerText,document.querySelector('#searchResults').innerText.slice(0,130)]"))
+              run('url',{'url':url})
+              wait_for("return document.querySelectorAll('.topic-node').length === 503")
+              click('[data-lang=zh]')
+              verify("document.querySelector('#searchButton').textContent==='搜索' && document.querySelector('#changelog').href.endsWith('/blob/main/CHANGELOG.md')",'controls')
+              for width in [1280,390]:
+                  run('goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':width,'height':844,'mobile':width==390,'deviceScaleFactor':1}})
+                  click('#reset')
+                  keys('三角形全等')
+                  verify("document.querySelectorAll('[data-result]').length===1 && document.querySelector('[data-result]').getBoundingClientRect().height > 0 && document.activeElement.id==='search'",'single result')
+                  keys('\ue007')
+                  verify("document.activeElement===document.querySelector('#topicDetail h2') && document.activeElement.innerText.includes('三角形全等') && document.activeElement.getBoundingClientRect().top<innerHeight && document.activeElement.getBoundingClientRect().bottom>0",'Enter details')
+                  verify("document.querySelector('.topic-node').offsetLeft===22 && document.querySelector('#mapViewport').scrollLeft===0",'map position')
+                  click('[data-back-results]')
+                  verify("document.activeElement.hasAttribute('data-result')",'return to list')
+                  click('#reset')
+                  keys('分数')
+                  click('#searchButton')
+                  verify("document.querySelector('#search').value==='分数' && document.querySelector('#counts').textContent.includes('101') && document.activeElement.hasAttribute('data-result') && document.activeElement.getBoundingClientRect().top < innerHeight",'button/list')
+                  click('[data-more="1"]')
+                  verify("document.querySelector('#searchResults').innerText.includes('7–12')",'page two')
+                  click('[data-more="-1"]')
+                  click('[data-result]')
+                  verify("document.activeElement===document.querySelector('#topicDetail h2') && document.activeElement.textContent.includes('分数')",'open list item')
+                  click('#reset')
+                  keys('一元一次方程')
+                  click('#searchButton')
+                  verify("document.activeElement===document.querySelector('#topicDetail h2') && document.activeElement.innerText.includes('一元一次方程')",'button/details')
+                  click('#reset')
+                  keys('分数 加法')
+                  keys('\ue007')
+                  verify("document.activeElement.hasAttribute('data-result') && document.activeElement.innerText.includes('分数加法')",'Enter/list')
+                  verify("document.documentElement.scrollWidth<=innerWidth+2 && document.querySelector('#searchButton').getBoundingClientRect().right<innerWidth",'no horizontal overflow')
+                  click('#reset')
+                  keys('not_a_topic_777')
+                  click('#searchButton')
+                  verify("document.activeElement.id==='searchResults' && document.activeElement.innerText.includes('没有找到')",'no results')
+                  click('#reset')
+                  click('[data-domain="Geometry"]')
+                  keys('一元一次方程')
+                  click('[data-scope="Mathematics"]')
+                  verify("document.querySelector('[data-result]').innerText.includes('一元一次方程') && document.querySelector('#search').value==='一元一次方程'",'recover domain')
+                  click('#reset')
+                  keys('一般疑问句')
+                  keys('\ue007')
+                  click('[data-scope="English"]')
+                  verify("document.querySelector('#tab-english').getAttribute('aria-selected')==='true' && document.querySelectorAll('[data-result]').length===1",'cross-subject')
+                  click('[data-result]')
+                  verify("document.querySelector('#topicDetail a[href$=\"question-words.html\"]')",'game access')
+                  click('[data-lang=en]')
+                  click('#reset')
+                  keys('  SUBJECT–verb agreement  ')
+                  keys('\ue007')
+                  verify("document.querySelector('#topicDetail h2').textContent.toLowerCase().includes('subject-verb agreement')",'English')
+                  click('#tab-math')
+                  click('[data-lang=zh]')
+                  verify("document.querySelector('#searchResults').hidden && document.querySelectorAll('.topic-node').length===503",'clear/reset')
+                  print('PASS real Enter and Search clicks, single and multiple results, back, paging, map position, filters, other subject, game, no-match, reset at width',width,flush=True)
+          finally:
+              driver.terminate()
