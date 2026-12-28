@@ -5,6 +5,22 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 let subject='Mathematics',lang='en',domain='',query='',selected='',positions=new Map();
 try{if(localStorage.getItem('second-path-map-language')==='zh')lang='zh';}catch{}
 const t=(en,zh)=>lang==='en'?en:zh;
+const themeButtons=document.querySelectorAll('[data-mode]');
+function showTheme(mode){
+ document.documentElement.dataset.theme=mode;
+ $('meta[name="theme-color"]').content=mode==='dark'?'#090d0b':'#ffffff';
+ for(const button of themeButtons){
+  button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+ }
+}
+// Theme changes only repaint the current view, preserving searches and scroll positions.
+showTheme(document.documentElement.dataset.theme);
+for(const button of themeButtons){
+ button.addEventListener('click',()=>{
+  showTheme(button.dataset.mode);
+  try{localStorage.setItem('second-path-map-theme',button.dataset.mode);}catch{}
+ });
+}
 const domainLabel=d=>lang==='zh'?(data.domainZh[d]||d):d;
 const subjectNames={'Mathematics':'数学','English':'英语','History':'历史','Learning to Learn':'学会学习','Life Skills':'生活技能','Personal & Social Development':'个人与社会发展','Science':'科学'};
 const subjectLabel=s=>t(s,subjectNames[s]||s);
@@ -112,14 +128,19 @@ function links(id){return {before:data.dependencies.filter(e=>e.topicId===id),af
 function chooseSubject(s,term=''){subject=s;domain='';selected='';query=term;searchBox.value=term;resultPage=0;composing=false;render();if(!query)$('#mapViewport').scrollTo(0,0);}
 function render(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=t('Second Path · Maths & English','第二路径 · 数学与英语');
  $('#pageTitle').textContent=t('Explore the subject maps','看看数学与英语都学些什么');$('#introText').textContent=t('Browse the original topics and see how they connect.','浏览知识点的中文导读，看看它们怎样相连。');
- $('.brand>span').innerHTML=`${t('Second Path','第二路径')}<small>Lianghuan Bi(Hedy Bi)</small>`;
- $('.brand').setAttribute('aria-label',t('Second Path home','第二路径首页'));$('#topicDetail').setAttribute('aria-label',t('Topic details','知识点详情'));
+ $('.brand').setAttribute('aria-label',t('Second Path for Kids home','第二路径首页'));$('#topicDetail').setAttribute('aria-label',t('Topic details','知识点详情'));
+ $('.themes').setAttribute('aria-label',t('Appearance','显示模式'));
+ for(const button of themeButtons){
+  const light=button.dataset.mode==='light';
+  button.querySelector('span').textContent=light?t('Light','浅色'):t('Dark','深色');
+  button.setAttribute('aria-label',light?t('Light mode','浅色模式'):t('Dark mode','深色模式'));
+ }
  $('#designer').textContent=t('Designed by Lianghuan Bi(Hedy Bi)','设计：Lianghuan Bi(Hedy Bi)');
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  document.querySelectorAll('[data-subject]').forEach(b=>{const on=b.dataset.subject===subject;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;b.innerHTML=`${subjectLabel(b.dataset.subject)} <span>${data.counts[b.dataset.subject]}</span>`;});
  $('#subjectPanel').setAttribute('aria-labelledby',subject==='Mathematics'?'tab-math':'tab-english');
  $('#searchLabel').textContent=t('Find a topic','查找知识点');
- searchBox.placeholder=subject==='English'?t('Try spelling or punctuation','试试拼读、疑问句'):t('Try fractions or geometry','试试分数、几何');
+ searchBox.placeholder=subject==='English'?t('Try spelling','试试拼读、疑问句'):t('Try fractions','试试分数、几何');
  $('#searchButton').textContent=t('Search','搜索');
  $('#reset').textContent=t('Reset','重置');
  $('#domainTitle').textContent=t('Domains','学习领域');
@@ -144,29 +165,55 @@ function renderTopics(){
  drawMap(nodesShown);renderDetail();
  if(query)locateOnMap(selected);
 }
-function drawMap(nodes){const canvas=$('#mapCanvas');positions=new Map();
- const ages=[...new Set((query?nodes:inSubject()).map(n=>n.ageRangeStart))].sort((a,b)=>a-b),width=nodes.length?ages.length*196+40:40;
+// Layout and connector paths share one set of dimensions (CSS pixels).
+const nodeWidth=184, columnStep=205, mapInset=22, firstRow=98;
+const nodeHeight=()=>lang==='zh'?80:94;
+function drawMap(nodes){
+ const canvas=$('#mapCanvas');positions=new Map();
+ const ages=[...new Set((query?nodes:inSubject()).map(n=>n.ageRangeStart))].sort((a,b)=>a-b);
+ const width=ages.length*columnStep+2*mapInset-(columnStep-nodeWidth),height=nodeHeight();
  if(!nodes.length){canvas.style.cssText='width:100%;height:400px';canvas.innerHTML=`<p class="empty-map">${t('No matching topics. Try a different word or reset the view.','没有匹配的知识点。试试其他词，或点击“重置”。')}</p>`;$('#mapFootnote').textContent='';return;}
- let y=68,html=ages.map((age,i)=>`<div class="age-band" style="left:${22+i*196}px;width:174px">${t('From age ','参考起始年龄 ')}${age}</div>`).join('');
- for(const d of [...new Set(nodes.map(n=>n.domain))]){const group=nodes.filter(n=>n.domain===d);html+=`<div class="domain-band" style="top:${y}px;width:${width-44}px">${esc(domainLabel(d))}<span>${group.length}</span></div>`;y+=48;let rows=0;
-  for(const [i,age]of ages.entries()){const col=group.filter(n=>n.ageRangeStart===age).sort((a,b)=>a.ageRangeEnd-b.ageRangeEnd||a.name.localeCompare(b.name));rows=Math.max(rows,col.length);col.forEach((n,j)=>{const p={x:22+i*196,y:y+j*102};positions.set(n.id,p);html+=`<button class="topic-node" data-topic="${n.id}" style="left:${p.x}px;top:${p.y}px" aria-label="${esc(topicLabel(n))}" title="${esc(topicLabel(n))}"><strong>${esc(topicLabel(n))}</strong><small>${n.ageRangeStart}–${n.ageRangeEnd} ${t('years','岁')}</small></button>`;});}
-  y+=rows*102+25;
+ // Key the palette to the age itself. Filtering must never recolour a topic.
+ let html=ages.map((age,i)=>`<div class="age-band" data-age="${age}" style="left:${mapInset+i*columnStep}px">${t('From age ','参考起始年龄 ')}${age}</div>`).join('');
+ let y=firstRow;
+ for(const d of new Set(nodes.map(n=>n.domain))){
+  const group=nodes.filter(n=>n.domain===d);
+  html+=`<div class="domain-band" style="top:${y-45}px;width:${width-2*mapInset}px">${esc(domainLabel(d))}<span>${group.length}</span></div>`;
+  let rows=0;
+  for(const [i,age] of ages.entries()){
+   const col=group.filter(n=>n.ageRangeStart===age).sort((a,b)=>a.ageRangeEnd-b.ageRangeEnd||a.name.localeCompare(b.name));
+   rows=Math.max(rows,col.length);
+   col.forEach((n,j)=>{
+    const p={x:mapInset+i*columnStep,y:y+j*(height+12)};
+    positions.set(n.id,p);
+    html+=`<button class="topic-node" data-topic="${n.id}" data-age="${age}" style="left:${p.x}px;top:${p.y}px" aria-label="${esc(topicLabel(n))}" title="${esc(topicLabel(n))}"><strong>${esc(topicLabel(n))}</strong><small>${n.ageRangeStart}–${n.ageRangeEnd} ${t('years','岁')}</small></button>`;
+   });
+  }
+  y+=rows*(height+12)+60;
  }
- canvas.style.cssText=`width:${width}px;height:${y}px`;canvas.innerHTML=`<svg class="edge-layer" width="${width}" height="${y}" aria-hidden="true"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#accd87"/></marker></defs><g id="edges"></g></svg>`+html;
+ canvas.style.cssText=`width:${width}px;height:${y}px;--node-width:${nodeWidth}px;--node-height:${height}px`;
+ canvas.innerHTML=`<svg class="edge-layer" width="${width}" height="${y}" aria-hidden="true"><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7"/></marker></defs><g id="edges"></g></svg>`+html;
  canvas.querySelectorAll('[data-topic]').forEach(b=>b.addEventListener('click',()=>selectTopic(b.dataset.topic,false)));
  paintSelection();
 }
 function paintSelection(){const relation=links(selected),before=new Set(relation.before.map(e=>e.prerequisiteId)),after=new Set(relation.after.map(e=>e.topicId));
  document.querySelectorAll('.topic-node').forEach(b=>{b.classList.toggle('selected',b.dataset.topic===selected);b.classList.toggle('before',before.has(b.dataset.topic));b.classList.toggle('after',after.has(b.dataset.topic));b.setAttribute('aria-pressed',String(b.dataset.topic===selected));});
  const shown=[...relation.before,...relation.after].filter(e=>positions.has(e.prerequisiteId)&&positions.has(e.topicId));
- const paths=shown.map(e=>{const a=positions.get(e.prerequisiteId),b=positions.get(e.topicId);let path;if(a.x===b.x){const x=a.x+184;path=`M${a.x+174},${a.y+45} C${x+10},${a.y+45} ${x+10},${b.y+45} ${b.x+174},${b.y+45}`;}else{const right=b.x>a.x,sx=a.x+(right?174:0),ex=b.x+(right?0:174),mid=(sx+ex)/2;path=`M${sx},${a.y+45} C${mid},${a.y+45} ${mid},${b.y+45} ${ex},${b.y+45}`;}return `<path d="${path}" stroke="#accd87" stroke-width="2" fill="none" ${e.strength==='soft'?'stroke-dasharray="6 5"':''} marker-end="url(#arrow)"/>`;}).join('');
+ const paths=shown.map(e=>{
+  const a=positions.get(e.prerequisiteId),b=positions.get(e.topicId);
+  const sy=a.y+nodeHeight()/2,ey=b.y+nodeHeight()/2;
+  const sx=a.x+(b.x>=a.x?nodeWidth:0),ex=b.x+(b.x<=a.x?nodeWidth:0);
+  const mid=a.x===b.x?sx+20:(sx+ex)/2;
+  const path=`M${sx},${sy} C${mid},${sy} ${mid},${ey} ${ex},${ey}`;
+  return `<path d="${path}" stroke-width="2" fill="none" ${e.strength==='soft'?'stroke-dasharray="6 5"':''} marker-end="url(#arrow)"/>`;
+ }).join('');
  if($('#edges'))$('#edges').innerHTML=paths;
  $('#mapFootnote').textContent=t(`Arrows run from prerequisites to later topics. ${shown.length} of ${relation.before.length+relation.after.length} direct links are visible in this view; all direct relationships are listed in the details.`,`箭头从前置基础指向后续知识点。当前显示 ${shown.length} / ${relation.before.length+relation.after.length} 条直接关联；完整直接关系列在详情中。`);
 }
 function locateOnMap(id){
  const p=positions.get(id),viewport=$('#mapViewport');
  if(!p){viewport.scrollTo(0,0);return;}
- viewport.scrollTo({left:Math.max(0,p.x-(viewport.clientWidth-174)/2),top:Math.max(0,p.y-116),behavior:'auto'});
+ viewport.scrollTo({left:Math.max(0,p.x-(viewport.clientWidth-nodeWidth)/2),top:Math.max(0,p.y-firstRow),behavior:'auto'});
 }
 function selectTopic(id,locate){
  const n=all.get(id);if(!n||!subjects.includes(n.subject))return;

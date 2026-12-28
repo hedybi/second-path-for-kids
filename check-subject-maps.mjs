@@ -55,7 +55,18 @@ if(mapSource!=='.'){
  assert.equal(html,fs.readFileSync('dist/subject-maps.html','utf8'));
 }
 assert(html.includes(fs.readFileSync(path.join(mapSource,'app.js'),'utf8')), 'Published map must use the current app.js');
-assert.equal((html.split("<script")[0].match(/role="tab"/g)||[]).length,5);
+assert.equal((html.split('<script id="mapData"')[0].match(/role="tab"/g)||[]).length,5);
+assert.match(html,/<html[^>]+data-theme="light"/);
+assert.match(html,/<span>Second Path for Kids<small>Lianghuan Bi\(Hedy Bi\)<\/small>/);
+const initTheme=html.match(/<script id="themeInit">([\s\S]*?)<\/script>/)[1];
+const themeKey='second-path-map-theme';
+assert.deepEqual([...html.matchAll(/<button [^>]*data-mode="([^"]+)"/g)].map(m=>m[1]),['light','dark']);
+for(const [stored,expected] of [['light','light'],['dark','dark'],[null,'light'],['invalid','light'],['blocked','light']]){
+ const document={documentElement:{dataset:{theme:'light'}}};
+ const localStorage={getItem:key=>{if(stored==='blocked')throw Error('Unavailable');return key===themeKey?stored:null;}};
+ vm.runInNewContext(initTheme,{document,localStorage});
+ assert.equal(document.documentElement.dataset.theme,expected);
+}
 assert.deepEqual(JSON.parse(html.match(/<script id="mapData" type="application\/json">([\s\S]*?)<\/script>/)[1]),{...data,zh});
 assert.deepEqual(JSON.parse(html.match(/<script id="bnuData" type="application\/json">([\s\S]*?)<\/script>/)[1]),bnu);
 const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
@@ -73,6 +84,8 @@ const audit=readMap('audit.json');
 Object.assign(comparison.sources,audit.sources);
 comparison.audit={rows:audit.rows,policies:audit.policies};
 const langs=['en','zh'].map(lang=>element({lang}));
+const modes=['light','dark'].map(mode=>element({mode}));
+for(const b of modes){const label=element();b.querySelector=()=>label;}
 function get(selector){if(selector.startsWith('[data-topic='))return null;if(!elements.has(selector))elements.set(selector,element());return elements.get(selector);}
 get('#mapData').textContent=JSON.stringify({...data,zh});
 get('#bnuData').textContent=JSON.stringify(bnu);
@@ -80,22 +93,37 @@ get('#shanghaiData').textContent=JSON.stringify(comparison);
 const storage=new Map();
 const htmlText=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sandbox=vm.createContext({
- document:{documentElement:{},querySelector:get,querySelectorAll:s=>s==='[data-subject]'?tabs:s==='[data-lang]'?langs:s==='[data-compare]'?compareTabs:s==='[data-bnu-compare]'?[bnuTab]:s==='.subject-tabs [role="tab"]'?[...tabs,...compareTabs,bnuTab]:[]},
+ document:{documentElement:{dataset:{theme:'light'}},querySelector:get,querySelectorAll:s=>s==='[data-mode]'?modes:s==='[data-subject]'?tabs:s==='[data-lang]'?langs:s==='[data-compare]'?compareTabs:s==='[data-bnu-compare]'?[bnuTab]:s==='.subject-tabs [role="tab"]'?[...tabs,...compareTabs,bnuTab]:[]},
  window:{matchMedia:()=>({matches:false})},
  localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
 });
 vm.runInContext(script,sandbox);
 assert.equal(get('#pageTitle').textContent,'Explore the subject maps');
+const checkMode=mode=>{
+ assert.equal(sandbox.document.documentElement.dataset.theme,mode);
+ assert.equal(get('meta[name="theme-color"]').content,mode==='light'?'#ffffff':'#090d0b');
+ for(const b of modes)assert.equal(b.attributes['aria-pressed'],String(b.dataset.mode===mode));
+};
+checkMode('light');
+assert.deepEqual(modes.map(b=>b.querySelector('span').textContent),['Light','Dark']);
+modes[1].click();checkMode('dark');assert.equal(storage.get(themeKey),'dark');
 langs[1].listeners.click();
 assert.equal(storage.get('second-path-map-language'),'zh');
 assert.equal(get('#pageTitle').textContent,'看看数学与英语都学些什么');
-assert.equal(get('.brand>span').innerHTML,'第二路径<small>Lianghuan Bi(Hedy Bi)</small>');
+assert.deepEqual(modes.map(b=>b.querySelector('span').textContent),['浅色','深色']);
+checkMode('dark');
+modes[0].click();checkMode('light');assert.equal(storage.get(themeKey),'light');
 for(const subject of ['Mathematics','English']){
  vm.runInContext(`chooseSubject(${JSON.stringify(subject)})`,sandbox);
  const nodes=data.topics.filter(n=>n.subject===subject);
  const mapHtml=get('#mapCanvas').innerHTML;
  assert.equal((mapHtml.match(/class="topic-node"/g)||[]).length,nodes.length);
+ for(const age of new Set(nodes.map(n=>n.ageRangeStart))){
+  assert(mapHtml.includes(`class="age-band" data-age="${age}"`));
+  assert(html.includes(`[data-age="${age}"]`),'Missing age palette for '+age);
+ }
  for(const n of nodes){
+  assert(mapHtml.includes(`data-topic="${n.id}" data-age="${n.ageRangeStart}"`));
   assert(mapHtml.includes(`<strong>${htmlText(zh[n.id].name)}</strong>`),`Untranslated map node: ${n.id}`);
   vm.runInContext(`selected=${JSON.stringify(n.id)};renderDetail()`,sandbox);
   const detail=get('#topicDetail').innerHTML;
@@ -146,6 +174,14 @@ const second=[...firstList.matchAll(/data-result="([^"]+)"/g)][1][1];
 pickResult({result:second});
 assert.equal(vm.runInContext('selected',sandbox),second);
 assert(get('#topicDetail').innerHTML.includes(zh[second].name));
+const searchedHtml=get('#mapCanvas').innerHTML;
+modes[1].click();checkMode('dark');
+assert.equal(searchBox.value,'分数');
+assert.equal(get('#mapCanvas').innerHTML,searchedHtml);
+assert.equal(vm.runInContext('selected',sandbox),second);
+assert(searchedHtml.includes(`data-topic="${second}" data-age="${byId.get(second).ageRangeStart}"`));
+modes[0].click();checkMode('light');
+console.log('PASS: bilingual light/dark controls, saved and blocked preferences, stable age colours and search selection.');
 assert(get('#topicDetail').scrolled);
 get('#topicDetail').scrolled=false;
 for(const text of ['分数 加法','分数的加减法','乘法口诀','一元一次方程','勾股定理',' ＦＲＡＣＴＩＯＮＳ ','fraction   addition']){

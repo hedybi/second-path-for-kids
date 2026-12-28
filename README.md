@@ -4,7 +4,7 @@ A bilingual family learning project based on Marble Skill Taxonomy. Explore lear
 
 Second Path helps families observe how learning happens through everyday activities, explore subject skills, and ask informed questions using referenced curriculum materials.
 
-**Designed by Lianghuan Bi(Hedy Bi).** English is the default interface language, with a Chinese option and a dark theme with green accents.
+**Designed by Lianghuan Bi(Hedy Bi).** English is the default interface language, with a Chinese option.
 
 [GitHub repository](https://github.com/hedybi/second-path-for-kids) · [Feedback and suggestions](https://github.com/hedybi/second-path-for-kids/issues) · [Marble source project](https://github.com/withmarbleapp/os-taxonomy)
 
@@ -60,6 +60,8 @@ The standalone map page contains five tabs:
 
 The page supports English and Chinese, search and filters, topic descriptions, prerequisite relationships and original references. Chinese content includes adaptations; original English references remain available. In the BNU comparison tab, switch between **BNU textbook → Marble** and **Marble → BNU textbook**, then search in either language or filter by one of six volumes and reference status. The comparison covers six 2024-revised Grade 7–9 books, 37 chapters and 127 contents headings; 28 headings have 30 curated links to 23 Marble topics. This is a contents-level index, not a full skill-by-skill decomposition. The source headings come from public third-party contents pages; check the printed book actually used. The [Ministry of Education's 2024 textbook list](https://www.moe.gov.cn/srcsite/A26/s8001/202408/W020240805496325238752.pdf) and [2022 mathematics curriculum-standard notice](https://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html?fromColId=204) provide official context. Curated links are editorial navigation aids, not official equivalences, prerequisites or evidence of full coverage. An unmapped heading or Marble topic is unresolved, not proof of a missing skill. The Shanghai-comparison tabs remain separate. The map page does not collect learner records or include the maths game.
 
+Choose **Light** or **Dark** beside the language buttons on any of the five tabs. The map opens in light mode on your first visit. Each reference starting age has a matching column colour and card border, with the age printed on every card. Dark mode uses green on black. You can switch while keeping your current topic, search results and comparison filters. Your browser saves your choice on this device when local storage is available.
+
 On the Mathematics and English tabs, type a topic in either language to see matches. Press **Enter** or choose **Search** to open a single match or browse the results. **Reset** clears the query and domain filter.
 
 ### Topic search fix
@@ -68,7 +70,7 @@ Thanks to **Yikai Tang** for reporting the unresponsive search field, which we [
 
 ### English grammar practice
 
-Open the **English** tab and choose either activity under **Interactive games**. Each activity uses Chinese explanations, English examples, five short lessons and 12 practice questions. Hints and retries lead to new examples on the same topic.
+Open **English → Interactive games** to choose from eight activities. The seven Grammar Adventures modules each have five short lessons and 12 core practice questions, with Chinese explanations, English examples and targeted review. The eighth activity focuses on subject–verb agreement. Two starting points for families are listed below.
 
 In Grammar Adventures, children can use hints and try again until they answer correctly and unlock the next question.
 
