@@ -102,6 +102,19 @@ assert.equal(findTopics("verbs", "定语从句")[0].id, "mt_YQ64pzcLDl");
 assert.equal(findTopics("verbs", "n0suchxyz").length, 0);
 const questions = new Set();
 const examples = new Set();
+const normalize = text => text.toLowerCase().replaceAll("’", "'").replace(/\s+/g, " ").trim();
+function containsAnswer(text, answer) {
+  const words = value => " " + normalize(value).replace(/[^a-z0-9']+/g, " ").trim() + " ";
+  if (/[a-z0-9]/i.test(answer)) return words(text).includes(words(answer));
+  return normalize(answer).split(" ").some(mark => text.includes(mark));
+}
+const apples = topics.find(t => t.id === "mt_4-vfMgmCVB").levels[1].cards
+  .find(c => c.text === "We washed the apples. ___ we sliced them.");
+assert(apples && apples.choices[0] === "Then");
+assert(!/\bthen\b|washed the pears|next →/i.test([...apples.example, ...apples.note, ...apples.ask, apples.text].join(" ")));
+assert(!/接着|然后|下一步/.test(apples.note[1] + apples.ask[1]));
+let migrations = 0;
+let swaps = 0;
 const clause = /\b(that|who|where|what|why|whether|when|before|if|because|although|which|whose|while|after|as|unless|until|since|than|by the time)\b/i;
 let advanced = 0;
 for (const [index, topic] of topics.entries()) {
@@ -112,13 +125,34 @@ for (const [index, topic] of topics.entries()) {
   for (const [level, { cards, goal }] of topic.levels.entries()) {
     bilingual(goal);
     assert.equal(cards.length, 5);
-    for (const card of cards) {
+    for (const [slot, card] of cards.entries()) {
       for (const field of ["note", "ask", "hint", "why"]) bilingual(card[field]);
       assert.equal(card.choices.length, 3);
       assert.equal(new Set(card.choices.map(choice => choice.trim())).size, 3);
       assert.equal(card.example.length, 2);
       assert(card.example.every(s => s.length));
       assert(card.example.join("").includes("["));
+      const answer = card.choices[0];
+      for (const line of card.example) {
+        const plain = line.replace(/[\[\]]/g, "");
+        assert(!containsAnswer(plain, answer), `Example gives away ${answer} in ${line}`);
+        assert.notEqual(normalize(plain), normalize(card.text.replace("___", answer)));
+      }
+      for (const [sentence] of demoFor(topic, level, slot) || []) {
+        assert(!containsAnswer(sentence, answer), `Swap gives away ${answer} in ${sentence}`);
+        swaps++;
+      }
+      if (card.previousChoices) {
+        const legacy = newRound(cards);
+        const [right, wrong] = card.previousChoices;
+        legacy.records[slot] = {attempts: [wrong, right], hinted: true};
+        const resumed = restoreRound(legacy, cards).records[slot];
+        assert.deepEqual(Array.from(resumed.attempts), [card.choices[1], answer]);
+        assert(resumed.solved && resumed.hinted);
+        legacy.records[slot].attempts = [wrong];
+        assert(!restoreRound(legacy, cards).records[slot].solved);
+        migrations++;
+      }
       assert(!questions.has(card.text), "Duplicate exercise: " + card.text);
       assert(!examples.has(card.example.join(" ")), "Duplicate example: " + card.example[1]);
       if (index >= 4) {
@@ -181,6 +215,8 @@ for (const [index, topic] of topics.entries()) {
 }
 assert.equal(examples.size, 1140);
 assert.equal(questions.size, 1140);
+assert(migrations > 0 && swaps >= 300);
+console.log(`PASS: distinct answers across ${questions.size} pairs and ${swaps} swaps. Restored ${migrations} legacy choice sets.`);
 assert.equal(advanced, 380);
 console.log("PASS: 75 mapped topics + 1 extra, 8 integrated demos, 3 levels, 1,140 worked examples and 1,140 questions. All 380 hard pairs include clause cues.");
 console.log("PASS: shuffle boundaries, retries, hints, 4/5 threshold, review, resuming, invalid records and standalone files.");

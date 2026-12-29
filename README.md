@@ -74,7 +74,9 @@ Thanks to **Yikai Tang** for reporting the unresponsive search field, which we [
 
 From the [English map](https://hedybi.github.io/second-path-for-kids/subject-maps.html#english), open **Grammar Quest** to choose a quest first. Browse eight themes or search in English or Chinese, then tap a card to see its example and first puzzle. **Surprise me** picks an Easy quest from ten beginner topics. During play, **Choose a quest** takes you back to the picker. Links on individual map cards still open their specific quests directly.
 
-Try [am, is or are](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#mt_ay0qkGj0jg/easy) together. A child might see “She **is** happy.” and then `He ___ happy.` Ask what changed and which word goes with both *she* and *he*. The example stays in view as the child answers. The next puzzle has its own example.
+Each puzzle has its own worked example on the same skill and level. The example uses a different situation and keeps the correct choice out of the worked sentence. In [Connecting sentences](https://hedybi.github.io/second-path-for-kids/grammar-practice.html?lang=en#mt_4-vfMgmCVB/medium), a child might see “The sky was dark. **However**, it did not rain.” and then `We washed the apples. ___ we sliced them.` Ask how the second action relates to the first. The clue and explanation appear separately.
+
+In [am, is or are](https://hedybi.github.io/second-path-for-kids/grammar-practice.html?lang=en#mt_ay0qkGj0jg/easy), the child can try first. The matching table appears after a hint or an attempt. Some punctuation puzzles ask where a mark belongs within a phrase.
 
 - **Earn a star** by solving a puzzle. A wrong answer gives a clue and another try. Solve it to unlock the next puzzle and see the explanation.
 - **Collect five stars** to finish. The result also counts first tries without hints and lets you revisit tricky examples. Four or five independent answers unlock an invitation to try the next level. Children can choose any level at any time.
@@ -175,7 +177,11 @@ node check-grammar-practice.mjs
 node skills/grammar-adventures/verify.cjs
 ```
 
-Keep `grammar-practice.html` next to `subject-maps.html` to follow links between the two offline. The practice build reads the map inventory (`source.json`, `zh.json`) and checks the 75 IDs in `grammar-practice/catalog.json`. The original four routes and their saved progress use `bank.js`. The eight `.lesson` files provide the remaining 72 topics. Each block contains three levels, with a bilingual rule, an optional task and five pairs. For example, `{Jo|May} [runs/run/running] daily.` gives the learner a question about Jo and a worked example about May. The first choice is correct in the source. Keep the card order stable because saved rounds refer to those positions. The build embeds the scoring engine, paired examples, questions and interface in one HTML file. It reads sentence variants from `skills/grammar-adventures/lessons.json` and includes subject–verb examples in `build-grammar-practice.py`.
+Keep `grammar-practice.html` next to `subject-maps.html` to follow links between the two offline. The practice build reads the map inventory (`source.json`, `zh.json`) and checks the 75 IDs in `grammar-practice/catalog.json`. The original four routes and their saved progress use `bank.js`. The eight `.lesson` files provide the remaining 72 topics. Each block contains three levels, with a bilingual rule, an optional task and five pairs. Keep the card order stable because saved rounds refer to those positions.
+
+A row such as `He [is/are/am] happy. || I [am] ready.` puts the puzzle first in the source and the worked example second. The learner sees the example first. The first option is correct in the source. Brackets in the example mark its teaching focus. Use `::` for a bilingual hint and `<<` for previous choices in their original order if editing an existing answer set. A line starting with `+ ` adds a child-facing tip after the level rule or an explanation after a specific example. A line starting with `! ` adds feedback for a solved puzzle. Run `node check-grammar-practice.mjs` after rebuilding to check for repeated answers in examples and sentence swaps, as well as saved progress.
+
+The build embeds the scoring engine, paired examples, questions and interface in one HTML file. It reads sentence variants from `skills/grammar-adventures/lessons.json` and includes subject–verb examples in `build-grammar-practice.py`.
 
 If you change a Grammar Adventures game, follow the [grammar build instructions](skills/grammar-adventures/README.md#maintain) to regenerate the shared game, standalone pages, guides and question bank together. Opening the prebuilt activities requires only a browser.
 

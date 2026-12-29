@@ -1,44 +1,54 @@
-"""Turn short parallel sentences into a worked example and a separate exercise.
+"""Read bilingual lessons with explicit, independently editable example–puzzle pairs.
 
-Every level starts with an English and Chinese teaching rule. In a sentence,
-[answer/wrong/wrong] marks the choice. A vertical bar separates the exercise
-from its parallel example, inside a choice or in a {phrase|parallel phrase}.
-An optional line starting with ? specifies a more precise task for the level.
-Each record is keyed to its stable Marble topic ID.
+A row contains a puzzle with [answer/alternative/alternative] and, after ||,
+a worked sentence with [one focus]. Optional << keeps the previous choices
+for saved rounds. Optional :: introduces an English / Chinese hint. A line
+starting with + explains a level or model and ! explains the solved puzzle.
 """
 import re
 from pathlib import Path
 
 
-def expand(text, example=False):
-    def pair(match):
-        return match.group(2 if example else 1)
-    return re.sub(r"{([^{}|]+)\|([^{}|]+)}", pair, text)
+def choices(body):
+    options = body.split("/")
+    if len(options) != 3 or len({o.strip() for o in options}) != 3 or any(not o.strip() for o in options):
+        raise ValueError("Expected three distinct, nonempty choices: " + body)
+    return options
+
+
+def normalize(value):
+    return " ".join(value.casefold().replace("’", "'").split())
+
+
+def bilingual(line):
+    pair = line.split(" / ")
+    if len(pair) != 2 or not all(pair):
+        raise ValueError("Expected English / Chinese: " + line)
+    return pair
 
 
 def make_card(line):
     source, _, cue = line.partition(" :: ")
-    match = re.fullmatch(r"([^\[\]]*)\[([^\[\]]+)\]([^\[\]]*)", source)
-    if not match:
-        raise ValueError(line)
-    left, body, right = match.groups()
-    answer, *others = body.split("/")
-    if "|" in answer and "{" not in answer:
-        answer = "{" + answer + "}"
-    options = [expand(choice) for choice in [answer, *others]]
-    if len(others) != 2 or len({o.strip() for o in options}) != 3 or any(not o.strip() for o in options):
-        raise ValueError(line)
-    prompt = expand(left + "___" + right)
-    example = expand(left + "[" + answer + "]" + right, True)
-    if example.replace("[", "").replace("]", "") == prompt.replace("___", options[0]):
-        raise ValueError("Provide a different worked sentence: " + line)
-    if any(c in prompt + example + "".join(options) for c in "{}|"):
-        raise ValueError(line)
-    card = {"model": example, "text": prompt, "choices": options}
+    source, _, previous = source.partition(" << ")
+    puzzle, _, model = source.partition(" || ")
+    slot = re.fullmatch(r"([^\[\]]*)\[([^\[\]]+)\]([^\[\]]*)", puzzle)
+    worked = re.fullmatch(r"([^\[\]]*)\[([^\[\]]+)\]([^\[\]]*)", model)
+    if not (slot and worked) or any(c in puzzle + model for c in "{}|") or "___" in source:
+        raise ValueError("Check the puzzle and worked example: " + line)
+    left, body, right = slot.groups()
+    options = choices(body)
+    answer = normalize(options[0])
+    focus = normalize(worked[2])
+    if (not focus or "/" in focus or focus == answer
+            or normalize("".join(worked.groups())) == normalize(left + options[0] + right)
+            or (any(c.isalpha() for c in answer)
+                and re.search(r"(?<![\w'])" + re.escape(answer) + r"(?![\w'])", focus))):
+        raise ValueError("Give the example a different sentence and answer: " + line)
+    card = {"model": model, "text": left + "___" + right, "choices": options}
+    if previous:
+        card["previousChoices"] = choices(previous)
     if cue:
-        card["hint"] = cue.split(" / ")
-        if len(card["hint"]) != 2:
-            raise ValueError(cue)
+        card["hint"] = bilingual(cue)
     return card
 
 
@@ -51,14 +61,23 @@ def read_lessons():
                 raise ValueError(node)
             levels = []
             for _ in range(3):
-                rule = lines.pop(0).split(" / ")
+                rule = bilingual(lines.pop(0))
+                # Keep reference tables for hints and feedback when they give away the answer.
+                note = bilingual(lines.pop(0)[2:]) if lines[0].startswith("+ ") else None
                 task = ["Choose the missing part.", "选出空缺的部分。"]
                 if lines[0].startswith("? "):
-                    task = lines.pop(0)[2:].split(" / ")
-                if len(rule) != 2 or len(task) != 2:
-                    raise ValueError(node)
-                cards = [make_card(lines.pop(0)) for _ in range(5)]
-                levels.append({"rule": rule, "goal": task, "cards": cards})
+                    task = bilingual(lines.pop(0)[2:])
+                cards = []
+                for _ in range(5):
+                    card = make_card(lines.pop(0))
+                    for prefix, field in (("+ ", "note"), ("! ", "reason")):
+                        if lines and lines[0].startswith(prefix):
+                            card[field] = bilingual(lines.pop(0)[2:])
+                    cards.append(card)
+                level = {"rule": rule, "goal": task, "cards": cards}
+                if note:
+                    level["note"] = note
+                levels.append(level)
             if lines:
                 raise ValueError((node, lines))
             result[node] = levels

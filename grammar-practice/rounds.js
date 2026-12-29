@@ -45,8 +45,10 @@ function restoreRound(saved, cards) {
   }
   const records = cards.map((card, i) => {
     const record = saved.records?.[i];
-    const attempts = Array.isArray(record?.attempts) ?
-      record.attempts.filter(value => card.choices.includes(value)).slice(-8) : [];
+    // Older rounds may record a single mark where we now ask for its position in a phrase.
+    const attempts = Array.isArray(record?.attempts) ? record.attempts.slice(-8)
+      .map(value => card.choices.includes(value) ? value : card.choices[card.previousChoices?.indexOf(value)])
+      .filter(value => value !== undefined) : [];
     return { attempts, hinted: !!record?.hinted, solved: attempts.at(-1) === card.choices[0] };
   });
   // Never skip an unanswered card if a stored round is incomplete or damaged.

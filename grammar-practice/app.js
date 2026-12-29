@@ -117,7 +117,7 @@ function showNavigation() {
   $("#title").textContent = t("Grammar Quest", "小兔语法闯关");
   $("#intro").textContent = browsing
     ? t("Pick a quest, then solve five puzzles to earn stars!", "先选一关，再看例句、答题集星星！")
-    : t("Read the example. Solve five puzzles to win five stars!", "先看例句，答对 5 题集齐 5 颗星！");
+    : t("Try a new sentence for each star!", "先看例句，再试新句，集齐 5 颗星！");
   document.title = (browsing ? $("#title").textContent : t(...topic.name)) + " · Second Path for Kids";
   $(".quest-tools").setAttribute("aria-label", t("Quest controls", "闯关选项"));
   $("#to-library").hidden = browsing && !topic;
@@ -253,14 +253,9 @@ function displaySettings() {
 function modelContent(card, index, review = false) {
   const [source, answer] = card.example;
   const showSource = !source.includes("___") && topic.id !== "end-punctuation";
-  const be = topic.id === beTopic && level === 0;
-  const note = be ? [
-    ["When I talk about myself, I say I am.", "说「我很开心」，I 和 happy 中间要有 am。"],
-    ["Use are after you, even for one friend.", "你很友好。只对一个人说，也用 are。"],
-    ["Both she and he go with is.", "她很开心。换成「他」，中间还是 is。"],
-    ["Both they and we go with are.", "他们迟到了。换成「我们」，也用 are。"],
-    ["One van or one bus goes with is.", "面包车在这里。只说一辆车，用 is。"]
-  ][index] : card.note;
+  const record = round.records[index];
+  const showBeTable = topic.id === beTopic && level === 0 &&
+    (review || record.hinted || record.attempts.length > 0);
   const choices = !review && demoFor(topic, level, index);
   const demo = choices && choices[swap];
   const lab = !choices ? "" : `<button type="button" class="swap" data-action="swap">
@@ -270,8 +265,8 @@ function modelContent(card, index, review = false) {
   return `<div class="example">
       <div class="step">${t("Look first", "先看例句")}${lab}</div>
       <strong lang="en">${showSource ? marked(source) + ' <span class="turn">→</span> ' : ""}${marked(answer)}</strong>
-      <p class="note">${esc(t(...note))}</p>
-      ${be ? `<div class="be-row"><span>I <b>am</b></span><span>He / She / It <b>is</b></span><span>You / We / They <b>are</b></span></div>
+      <p class="note">${esc(t(...card.note))}</p>
+      ${showBeTable ? `<div class="be-row"><span>I <b>am</b></span><span>He / She / It <b>is</b></span><span>You / We / They <b>are</b></span></div>
         <small>${t("These are forms of be. Use them to say how or where someone is.", "这三个都是 be 动词，能说谁怎么样、在哪里。")}</small>` : ""}
       ${second}
     </div>`;
