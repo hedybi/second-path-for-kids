@@ -153,7 +153,7 @@ function render(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';documen
  const practice=$('#grammarPractice');
  practice.hidden=subject!=='English';
  practice.innerHTML=practice.hidden?'':`<nav class="practice-links" aria-label="${t('Grammar and punctuation','语法与标点')}">
-  <a href="grammar-practice.html?lang=${lang}">${t('Grammar Quest','小兔语法闯关')} <span aria-hidden="true">→</span></a>
+  <a href="grammar-practice.html?lang=${lang}#library/basics">${t('Grammar Quest','小兔语法闯关')} <span aria-hidden="true">→</span></a>
  </nav>`;
  $('#provenance').textContent=t('Original data: Marble Skill Taxonomy v1. Layout, Chinese titles and concise guides adapted for Second Path. Chinese adaptations: CC BY-SA 4.0. Third-party curriculum standard text is not included.','基于 Marble Skill Taxonomy v1。地图布局、中文标题与简述由第二路径改编；中文改编内容采用 CC BY-SA 4.0。未转载第三方课程标准原文。');
  $('#mapHint').textContent=t('Select a topic to show its direct connections.','点击知识点，显示它的直接关联。');$('#hardLabel').textContent=t('Required','必要基础');$('#softLabel').textContent=t('Helpful','辅助基础');$('#mapViewport').setAttribute('aria-label',t('Skill map. Scroll vertically and horizontally.','知识地图，可上下和左右滚动。'));

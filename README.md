@@ -70,7 +70,7 @@ Thanks to **Yikai Tang** for reporting the unresponsive search field, which we [
 
 ### Grammar Quest
 
-From the [English map](https://hedybi.github.io/second-path-for-kids/subject-maps.html#english), choose **Grammar Quest** to play. A fresh visit draws an Easy quest from ten beginner topics. **Surprise me** draws again. **Choose a quest** lets you search in English or Chinese, or browse all eight themes. You can also start at a specific topic directly from its map card.
+From the [English map](https://hedybi.github.io/second-path-for-kids/subject-maps.html#english), open **Grammar Quest** to choose a quest first. Browse eight themes or search in English or Chinese, then tap a card to see its example and first puzzle. **Surprise me** picks an Easy quest from ten beginner topics. During play, **Choose a quest** takes you back to the picker. Links on individual map cards still open their specific quests directly.
 
 Try [am, is or are](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#mt_ay0qkGj0jg/easy) together. A child might see “She **is** happy.” and then `He ___ happy.` Ask what changed and which word goes with both *she* and *he*. The example stays in view as the child answers. The next puzzle has its own example.
 

@@ -59,11 +59,8 @@ function drawQuest() {
 
 function openTopic(initial = false) {
   const [id, slug] = location.hash.slice(1).split("/");
-  // Bookmarked game and practice landing pages now open the same quest.
-  if (!id || id === "games" || (initial && id === "library" && !slug)) {
-    drawQuest();
-    return;
-  }
+  // Only a specific quest link starts a round. The landing page and old
+  // #games and #library bookmarks all open the picker without drawing a card.
   const item = topics.find(item => item.id === id || item.node === id);
   if (!item) {
     browsing = true;
@@ -104,11 +101,14 @@ function remember() {
   write(prefix + topic.id, levelIds[level]);
 }
 
-function updateUrl(randomEntry = false) {
+function updateUrl(push = false) {
   const url = new URL(location.href);
   if (url.searchParams.has("lang")) url.searchParams.set("lang", lang);
-  url.hash = randomEntry ? "" : browsing ? "library/" + group : topic.id + "/" + levelIds[level];
-  try { history.replaceState(null, "", url); } catch {}
+  url.hash = browsing ? "library/" + group : topic.id + "/" + levelIds[level];
+  try {
+    if (push) history.pushState(null, "", url);
+    else history.replaceState(null, "", url);
+  } catch {}
 }
 
 function showNavigation() {
@@ -116,17 +116,18 @@ function showNavigation() {
   $(".layout").hidden = browsing;
   $("#title").textContent = t("Grammar Quest", "小兔语法闯关");
   $("#intro").textContent = browsing
-    ? t("Choose a challenge or search for a word.", "挑一关，或搜一搜想练的词。")
+    ? t("Pick a quest, then solve five puzzles to earn stars!", "先选一关，再看例句、答题集星星！")
     : t("Read the example. Solve five puzzles to win five stars!", "先看例句，答对 5 题集齐 5 颗星！");
   document.title = (browsing ? $("#title").textContent : t(...topic.name)) + " · Second Path for Kids";
   $(".quest-tools").setAttribute("aria-label", t("Quest controls", "闯关选项"));
+  $("#to-library").hidden = browsing && !topic;
   $("#to-library").textContent = browsing ? t("← Back to quest", "← 返回闯关") : t("▦ Choose a quest", "▦ 选关");
-  $("#shuffle").textContent = t("↝ Surprise me", "↝ 随机换一关");
+  $("#shuffle").textContent = t("↝ Surprise me", browsing ? "↝ 随机选一关" : "↝ 随机换一关");
   const last = topics.find(item => item.id === lastPlayed);
   const tier = last ? Math.max(0, levelIds.indexOf(read(prefix + last.id))) : 0;
   const pending = last && readRound(last, tier);
   $("#resume").hidden = !hasWork(pending) || pending.index >= last.levels[tier].cards.length ||
-    (!browsing && last === topic && tier === level);
+    (last === topic && tier === level);
   if (!$("#resume").hidden) {
     $("#resume").href = "#" + last.id + "/" + levelIds[tier];
     $("#resume").textContent = t("Continue · ", "继续上次 · ") + t(...titleFor(last, tier)) + " →";
@@ -135,18 +136,17 @@ function showNavigation() {
 }
 
 $("#to-library").addEventListener("click", () => {
-  if (browsing && !topic) drawQuest();
-  else {
-    browsing = !browsing;
-    render();
-  }
+  if (!topic) return;
+  browsing = !browsing;
+  render();
   updateUrl();
   if (browsing) search.focus({ preventScroll: true });
   else focusActivity();
 });
 $("#shuffle").addEventListener("click", () => {
+  const fromPicker = browsing;
   drawQuest();
-  updateUrl(true);
+  updateUrl(fromPicker);
   focusActivity();
 });
 
@@ -474,7 +474,7 @@ for (const button of all("[data-lang]")) {
   button.addEventListener("click", () => {
     lang = button.dataset.lang;
     write(languageKey, lang);
-    updateUrl(!location.hash && !browsing);
+    updateUrl();
     render();
   });
 }

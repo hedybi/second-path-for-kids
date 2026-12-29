@@ -237,7 +237,7 @@ for(const lang of langs){
  const practice=get('#grammarPractice');
  assert.equal(practice.hidden,false);
  const base='grammar-practice.html?lang='+lang.dataset.lang;
- assert.deepEqual([...practice.innerHTML.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[base]);
+ assert.deepEqual([...practice.innerHTML.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[base+'#library/basics']);
  for (const {node,practice:route} of catalog) {
    vm.runInContext(`selected=${JSON.stringify(node)};renderDetail()`,sandbox);
    const detail=get('#topicDetail').innerHTML;

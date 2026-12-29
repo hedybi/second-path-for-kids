@@ -40,6 +40,23 @@ assert.equal(topics.length, 76);
 assert.equal(new Set(topics.map(t => t.id)).size, topics.length);
 assert.deepEqual(Array.from(topics.filter(t => !t.bonus), t => t.node).sort(), nodes.map(n=>n.id).sort());
 assert.equal(Object.keys(groups).length, 8);
+// Exercise the same entry handler used on page load, before any buttons are clicked.
+const app = read("grammar-practice/app.js");
+const entry = app.slice(app.indexOf("function openTopic("), app.indexOf("function selectLevel("));
+for (const hash of ["", "#games", "#library", "#library/basics", "#library/verbs", "#yes-no/easy"]) {
+  const route = vm.runInNewContext(entry + `
+    let topic, browsing = false, group = "basics", level;
+    const search = {}, levelIds = ["easy", "medium", "hard"];
+    const render = () => {}, selectLevel = i => { level = i };
+    openTopic(true);
+    ({ browsing, group, id: topic?.id, level });
+  `, { topics, groups, location: {hash} });
+  const direct = hash === "#yes-no/easy";
+  assert.equal(route.browsing, !direct, hash);
+  assert.equal(route.id, direct ? "yes-no" : undefined, hash);
+  assert.equal(route.level, direct ? 0 : undefined, hash);
+  assert.equal(route.group, hash === "#library/verbs" ? "verbs" : "basics");
+}
 assert.equal(Object.keys(demos).length, 8);
 for (const node of Object.keys(demos)) {
   const item = topics.find(t=>t.node===node);
