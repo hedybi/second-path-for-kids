@@ -2,7 +2,7 @@ const data=JSON.parse(document.querySelector('#mapData').textContent);
 const subjects=['Mathematics','English'];
 const all=new Map(data.topics.map(n=>[n.id,n]));
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let subject='Mathematics',lang='en',domain='',query='',selected='',positions=new Map();
+let subject=window.location?.hash==='#english'?'English':'Mathematics',lang='en',domain='',query='',selected='',positions=new Map();
 try{if(localStorage.getItem('second-path-map-language')==='zh')lang='zh';}catch{}
 const t=(en,zh)=>lang==='en'?en:zh;
 const themeButtons=document.querySelectorAll('[data-mode]');
@@ -45,10 +45,24 @@ const grammarGames=[
  {node:'mt_mkDqmejLMw',en:'Progressive Tenses',zh:'进行时态',age:'9–10'}
 ].map(g=>({...g,url:g.url||grammarGameUrl.replace('game.html',grammarModules[g.node]+'.html')}));
 const gameByModule=new Map(grammarGames.filter(g=>grammarModules[g.node]).map(g=>[grammarModules[g.node],g]));
+const practiceTopics = [
+ {id:'yes-no', module:'question-words', title:['Yes/no questions','一般疑问句']},
+ {id:'wh-questions', module:'question-words', title:['Wh-questions','特殊疑问句']},
+ {id:'complete-sentences', module:'sentence-punctuation', title:['Complete sentences','辨认完整句子']},
+ {id:'end-punctuation', module:'sentence-punctuation', title:['End punctuation','选择句末标点']}
+];
+function practiceLinks(module) {
+ const items=practiceTopics.filter(item=>!module||item.module===module);
+ if(!items.length)return '';
+ const links=items.map(item=>
+  `<a href="grammar-practice.html?lang=${lang}#${item.id}">${t(...item.title)} <span aria-hidden="true">→</span></a>`
+ ).join('');
+ return `<nav class="practice-links" aria-label="${t('Practice by topic','分级语法练习')}">${links}</nav>`;
+}
 const grammarAdventureResource=n=>{
  const module=grammarModules[n.id],game=gameByModule.get(module);
  const preview=game.preview?t(...game.preview):t('Explore examples, then try 12 questions with hints and a fresh set for review.','先看例句怎么变，再做 12 道练习。遇到困难可以看提示、换句子再练。');
- return `<div class="chinese-guide"><h3>${t('Grammar Adventures','语法探险队')} · ${esc(t(game.en,game.zh))}</h3><p>${esc(preview)}</p><p><a href="${game.url}" target="_blank" rel="noopener">${t('Play grammar game','打开语法游戏')} ↗</a> · <a href="${grammarHubUrl.replace('/tree/','/blob/')}/${module}.md" target="_blank" rel="noopener">${t('Module guide','模块说明')} ↗</a></p></div>`;
+ return `<div class="chinese-guide"><h3>${t('Grammar Adventures','语法探险队')} · ${esc(t(game.en,game.zh))}</h3><p>${esc(preview)}</p>${practiceLinks(module)}<p><a href="${game.url}" target="_blank" rel="noopener">${t('Play grammar game','打开语法游戏')} ↗</a> · <a href="${grammarHubUrl.replace('/tree/','/blob/')}/${module}.md" target="_blank" rel="noopener">${t('Module guide','模块说明')} ↗</a></p></div>`;
 };
 const grammarResource=()=>`<div class="chinese-guide"><h3>${t('Interactive game · Subject–verb agreement','互动游戏 · 主谓一致')}</h3><p>${t('Explore the animated lessons and sentence experiments, then practise third-person singular forms with hints and retries. Chinese explanations with simple English examples.','先看动画课堂和句子实验，再通过闯关练习第三人称单数。中文讲解配简单英文例句，提供提示并允许重试。')}</p><p><a href="${grammarOriginalGameUrl}" target="_blank" rel="noopener">${t('Play grammar game','打开语法游戏')} ↗</a> · <a href="${grammarGuideUrl}" target="_blank" rel="noopener">${t('Module guide','模块说明')} ↗</a></p></div>`;
 const topicUrl=n=>'https://github.com/withmarbleapp/os-taxonomy/blob/main/data/topics.json#L'+n.sourceLine;
@@ -145,6 +159,10 @@ function render(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';documen
  $('#reset').textContent=t('Reset','重置');
  $('#domainTitle').textContent=t('Domains','学习领域');
  $('#readingNote').textContent=t('English mode preserves the source text. Chinese mode offers adapted titles and concise reading guides; original English details remain available. Ages are references, not deadlines. This map does not assess your child.','中文标题与简述根据原始内容改编，便于快速了解，不是逐字翻译；完整英文说明、观察提示及关联理由可展开核对。年龄只作参考，不是达标期限，也不是测评。');
+ const practice=$('#grammarPractice');
+ practice.hidden=subject!=='English';
+ practice.innerHTML=practice.hidden?'':`<h2>${t('Grammar practice by topic','按语法点练习')}</h2>
+  <p>${t('Choose a level. Each round has five examples and five questions.','简单、中等、难三档可选，每档 5 道例题、5 道练习。')}</p>${practiceLinks()}`;
  const games=$('#grammarGames');games.hidden=subject!=='English';
  games.innerHTML=subject==='English'?`<h2>${t('Interactive games','互动游戏')}</h2><ul class="grammar-game-links">${grammarGames.map(g=>`<li><a href="${g.url}" target="_blank" rel="noopener">${esc(t(g.en,g.zh))} ↗</a> <span>${g.age} ${t('years (reference)','岁（参考）')}</span></li>`).join('')}</ul>`:'';
  $('#provenance').textContent=t('Original data: Marble Skill Taxonomy v1. Layout, Chinese titles and concise guides adapted for Second Path. Chinese adaptations: CC BY-SA 4.0. Third-party curriculum standard text is not included.','基于 Marble Skill Taxonomy v1。地图布局、中文标题与简述由第二路径改编；中文改编内容采用 CC BY-SA 4.0。未转载第三方课程标准原文。');

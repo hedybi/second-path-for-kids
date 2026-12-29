@@ -15,7 +15,7 @@ Second Path helps families observe how learning happens through everyday activit
 | **Learning to Learn** | Family activity cases, one flexible observation template, individual reports and a cumulative learner summary | [Open Learning to Learn](https://hedybi.github.io/second-path-for-kids/) | `dist/index.html`; `dist/studio.html` contains the same version |
 | **Maths & English** | Mathematics and English skill maps, separate provisional Shanghai comparisons, a BNU junior-secondary maths comparison, and linked English grammar practice | [Open Maths & English](https://hedybi.github.io/second-path-for-kids/subject-maps.html) | `subject-maps.html` |
 
-The repository root keeps both `index.html` and `subject-maps.html`, so the two public pages can coexist. Updating this README does not upload or deploy the pages.
+**Practising English today?** Go straight to [Grammar practice](https://hedybi.github.io/second-path-for-kids/grammar-practice.html) or [open it in Chinese](https://hedybi.github.io/second-path-for-kids/grammar-practice.html?lang=zh). You can also reach it from the English tab on the map.
 
 **The maths game is a separate prototype and is excluded from the Maths & English map release.** Its local file is `dist/math-play.html`; see its description below.
 
@@ -53,14 +53,14 @@ The standalone map page contains five tabs:
 | Tab | Content |
 | --- | --- |
 | Mathematics | All 503 Marble mathematics topics in the original skill map |
-| English | All 286 English topics in the imported Marble inventory |
+| English | All 286 English topics in the imported Marble inventory, four graded practice topics and eight interactive activities |
 | Shanghai Mathematics Comparison | Analysed differences, the complete Marble inventory, policy and learning goals, and available textbook evidence |
 | Shanghai English Comparison | The same four views, with separate English sources and outstanding verification needs |
 | BNU Mathematics Comparison | A standalone, bidirectional table comparing 127 contents headings from six 2024-revised BNU junior-secondary books with Marble mathematics topics |
 
 The page supports English and Chinese, search and filters, topic descriptions, prerequisite relationships and original references. Chinese content includes adaptations; original English references remain available. In the BNU comparison tab, switch between **BNU textbook → Marble** and **Marble → BNU textbook**, then search in either language or filter by one of six volumes and reference status. The comparison covers six 2024-revised Grade 7–9 books, 37 chapters and 127 contents headings; 28 headings have 30 curated links to 23 Marble topics. This is a contents-level index, not a full skill-by-skill decomposition. The source headings come from public third-party contents pages; check the printed book actually used. The [Ministry of Education's 2024 textbook list](https://www.moe.gov.cn/srcsite/A26/s8001/202408/W020240805496325238752.pdf) and [2022 mathematics curriculum-standard notice](https://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html?fromColId=204) provide official context. Curated links are editorial navigation aids, not official equivalences, prerequisites or evidence of full coverage. An unmapped heading or Marble topic is unresolved, not proof of a missing skill. The Shanghai-comparison tabs remain separate. The map page does not collect learner records or include the maths game.
 
-Choose **Light** or **Dark** beside the language buttons on any of the five tabs. The map opens in light mode on your first visit. Each reference starting age has a matching column colour and card border, with the age printed on every card. Dark mode uses green on black. You can switch while keeping your current topic, search results and comparison filters. Your browser saves your choice on this device when local storage is available.
+Choose **Light** or **Dark** beside the language buttons on any of the five tabs or on the grammar practice page. The first visit uses light mode. Each reference starting age on the map has a matching column colour and card border, with the age printed on every card. Dark mode uses green on black. Switching preserves your current topic, search results, comparison filters or active question. The map and practice page share the appearance preference in the same browser when local storage is available.
 
 On the Mathematics and English tabs, type a topic in either language to see matches. Press **Enter** or choose **Search** to open a single match or browse the results. **Reset** clears the query and domain filter.
 
@@ -69,6 +69,23 @@ On the Mathematics and English tabs, type a topic in either language to see matc
 Thanks to **Yikai Tang** for reporting the unresponsive search field, which we [fixed on December 27, 2026](https://github.com/hedybi/second-path-for-kids/commit/77006180bb403d560cedb7185c4b609edfdd3641) by enabling Enter, adding a **Search** button and showing matches below the field.
 
 ### English grammar practice
+
+Open **English → Grammar practice by topic**. Choose a topic, pick a level, then select **Next example** or **Start practice**. Each example highlights the words or punctuation to notice. Switch between English and Chinese for the instructions, hints and explanations.
+
+| Start a topic | Easy · about 5–8 | Medium · about 9–11 | Hard · about 12–15 |
+| --- | --- | --- | --- |
+| [Yes/no questions](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#yes-no) | Ask with *is*, *are* or *can* | Choose *do*, *does* or *did* | Find the main verb in *The boy who is waving has found his dog.* |
+| [Wh-questions](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#wh-questions) | Ask about a person, thing, place, time or number | Compare asking about the subject and the object | Turn *Where is the exit?* into *Could you tell me where the exit is?* |
+| [Complete sentences](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#complete-sentences) | Find who did what | Recognise commands and join complete ideas | Spot the missing main clause in *Because our torch went out …* |
+| [End punctuation](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#end-punctuation) | Choose between `.`, `?` and `!` | Use the speaker's tone and intention | Compare *Do you know where the key is?* with *I wonder where the key is.* |
+
+**The first four topics contain 60 worked examples and 60 practice questions.** Each topic has three levels. Each level offers five fixed examples and five different questions per round. The browser shuffles the questions and answer choices. Replaying reshuffles the same five questions and avoids repeating the last one immediately. All 20 hard questions and their worked examples include a subordinate clause.
+
+- **During a round**, choose an answer. A correct answer reveals the explanation and unlocks the next question. A missed attempt gives a clue and another try. **See example** opens the example paired with that question.
+- **After five questions**, the result shows how many were correct on the first attempt without hints or mid-question example help. With at least four independent answers, Easy and Medium offer the next level. Children can accept, stay at the same level or revisit the examples. They can switch levels freely. Ages are approximate guides for these original Second Path materials.
+- **Returning later**, the same browser saves the current question, choice order and attempts separately for each topic and level. Clearing website data removes local progress. All questions and explanations are built in. Practice runs offline with no account, server or AI calls.
+
+### Interactive games
 
 Open **English → Interactive games** to choose from eight activities. The seven Grammar Adventures modules each have five short lessons and 12 core practice questions, with Chinese explanations, English examples and targeted review. The eighth activity focuses on subject–verb agreement. Two starting points for families are listed below.
 
@@ -107,7 +124,7 @@ Completion states describe the current attempt and whether support was used. The
 
 ## Project files
 
-**One repository can host both main tools. Two website addresses do not require two repositories.** Each tool has its own HTML entry point, with one overview `README.md` at the repository root.
+The two main tools and the grammar practice page each have an HTML entry point at the repository root.
 
 | File or directory | Purpose |
 | --- | --- |
@@ -117,7 +134,9 @@ Completion states describe the current attempt and whether support was used. The
 | `subject-maps.html` | The public Maths & English map |
 | `page.html`, `style.css`, `app.js`, `source.json`, `zh.json` | Map template, presentation, topic data and translations |
 | `shanghai.*`, `audit.*`, `bnu2024.json` | Shanghai and BNU comparison sources |
-| `skills/grammar-adventures/` | Editable lessons, generated practice pages and documentation |
+| `grammar-practice.html`, `grammar-practice/` | Standalone graded practice page and its editable source. Each card in `bank.js` pairs an example with a question, choices, hint and explanation. |
+| `build-grammar-practice.py`, `check-grammar-practice.mjs` | Bundle and check the graded practice page |
+| `skills/grammar-adventures/` | Editable lessons, generated game pages, documentation and the shared scoring engine |
 | `build-subject-maps.py`, `check-subject-maps.mjs` | Build and check the public map |
 | `LICENSE`, `NOTICE.md` | Code licensing and attribution for data and content |
 
@@ -145,21 +164,31 @@ Outputs: `dist/index.html`, `dist/studio.html` and `deliverables/一起长大.ht
 ```sh
 python3 build-subject-maps.py
 node check-subject-maps.mjs
-node skills/grammar-adventures/verify.cjs
 ```
 
 The public repository keeps the map sources and generated `subject-maps.html` at the root. The build also supports a local checkout with map sources under `subject-maps/`. In that layout the build writes additional copies to `dist/` and `deliverables/`.
+
+### Grammar practice and games
+
+```sh
+python3 build-grammar-practice.py
+node check-grammar-practice.mjs
+node skills/grammar-adventures/verify.cjs
+```
+
+Keep `grammar-practice.html` next to `subject-maps.html` to follow links between the two offline. The practice build embeds `skills/grammar-adventures/engine.js` and the files in `grammar-practice/`. Each card lists the correct choice first in the source. The page shuffles choices for learners. Keep the original card order when editing live content because saved rounds refer to those positions.
 
 If you change a lesson, follow the [grammar build instructions](skills/grammar-adventures/README.md#maintain) to regenerate the shared game, standalone pages, guides and question bank together. Opening the prebuilt activities requires only a browser.
 
 ## Publishing and updating GitHub Pages
 
-The current repository contains `index.html` and `subject-maps.html` at its root; these back the two public entry points above. To update the Maths & English page, replace the root `subject-maps.html` with the latest generated file and keep `index.html` unchanged. The linked grammar mini-courses are published under `skills/grammar-adventures/`; update the generated lesson pages there along with their editable sources when changing a lesson. Do not upload the whole local `dist/` folder just to update the map.
+Publish the generated HTML for each changed page together with its editable sources. The map links to the practice page by relative path. The two introductory games also link to the corresponding practice topics on GitHub Pages.
 
 | Repository file | Public page |
 | --- | --- |
 | `index.html` | [Learning to Learn](https://hedybi.github.io/second-path-for-kids/) |
 | `subject-maps.html` | [Maths & English](https://hedybi.github.io/second-path-for-kids/subject-maps.html) |
+| `grammar-practice.html` | [Graded grammar practice](https://hedybi.github.io/second-path-for-kids/grammar-practice.html) |
 | `skills/grammar-adventures/question-words.html` | [Yes/No & Wh-Questions](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/question-words.html) |
 | `skills/grammar-adventures/sentence-punctuation.html` | [Complete Sentences & Punctuation](https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/sentence-punctuation.html) |
 

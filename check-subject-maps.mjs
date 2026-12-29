@@ -240,6 +240,11 @@ for(const game of games){
 }
 for(const lang of langs){
  lang.listeners.click();
+ const practice=get('#grammarPractice');
+ assert.equal(practice.hidden,false);
+ const routes=['yes-no','wh-questions','complete-sentences','end-punctuation'];
+ const links=routes.map(id=>'grammar-practice.html?lang='+lang.dataset.lang+'#'+id);
+ assert.deepEqual([...practice.innerHTML.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),links);
  assert.equal((get('#grammarGames').innerHTML.match(/<li>/g)||[]).length,8);
  for(const [module,ids,terms] of [
   ['question-words',['mt_6lHBTwQPrS','mt_f8n4txtLej'],['一般疑问句','特殊疑问句','yes/no questions','wh-questions']],
@@ -251,6 +256,8 @@ for(const lang of langs){
    assert.equal(byId.get(id).subject,'English');
    vm.runInContext(`selected=${JSON.stringify(id)};renderDetail()`,sandbox);
    assert(get('#topicDetail').innerHTML.includes(`href="${url}"`),id);
+   const expected=module==='question-words'?links.slice(0,2):links.slice(2);
+   for(const link of expected)assert(get('#topicDetail').innerHTML.includes(`href="${link}"`),id);
   }
   for(const term of terms){
    get('#search').listeners.input({target:{value:term}});
@@ -261,6 +268,7 @@ for(const lang of langs){
  get('#reset').click();
 }
 vm.runInContext("chooseSubject('Mathematics')",sandbox);assert.equal(get('#grammarGames').hidden,true);
+assert.equal(get('#grammarPractice').hidden,true);
 langs[0].click();
 bnuTab.click();
 assert.equal(get('#subjectPanel').hidden,true);assert.equal(get('#comparisonPanel').hidden,true);assert.equal(get('#bnuComparisonPanel').hidden,false);
@@ -294,7 +302,7 @@ tabs[0].click();
 assert.equal(get('#bnuComparisonPanel').hidden,true);assert.equal(get('#subjectPanel').hidden,false);
 assert.equal((get('#mapCanvas').innerHTML.match(/class="topic-node"/g)||[]).length,503);
 console.log('PASS: BNU comparison is a separate top-level tab with both textbook → Marble and Marble → textbook tables, six book filters, bilingual text and explicit non-coverage caveats.');
-console.log('PASS: eight distinct grammar game links in both languages, matching topic-detail links, hidden on mathematics.');
+console.log('PASS: four graded practice links and eight grammar games in both languages, matching topic-detail links, hidden on mathematics.');
 console.log('PASS: 503 mathematics topics, 286 English topics, 856 Chinese titles and guides, 21 translated domains, 1,639 unique direct relationships with valid endpoints, DAG, full layout coverage, two subject tabs, two Shanghai tabs, one BNU comparison tab and standalone script syntax.');
 console.log('PASS: rendered Chinese labels and guides for every map topic; English references collapsed; bilingual search, tabs, reset, language switching and preference saving. Browser layout not tested.');
 

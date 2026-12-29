@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Grammar practice · Second Path for Kids</title>
+  <script>
+    try {
+      if (localStorage.getItem("second-path-map-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch {}
+  </script>
+  <style>/* STYLES */</style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a href="subject-maps.html#english" class="brand">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect width="48" height="48" rx="15" fill="var(--mint)"/>
+          <path d="M14 37V11M14 37V30C14 20 34 26 34 13" stroke="var(--green)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="34" cy="12" r="4" fill="var(--green)"/>
+        </svg>
+        <span>Second Path for Kids<small id="back">← English map</small></span>
+      </a>
+      <div class="settings">
+        <div role="group" id="themes">
+          <button data-theme-choice="light"><span aria-hidden="true">☀︎</span> <b>Light</b></button>
+          <button data-theme-choice="dark"><span aria-hidden="true">☾</span> <b>Dark</b></button>
+        </div>
+        <div role="group" aria-label="Language / 语言">
+          <button data-lang="en" lang="en">EN</button>
+          <button data-lang="zh" lang="zh-CN">中文</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="banner">
+      <div>
+        <a id="mobile-back" href="subject-maps.html#english">← English map</a>
+        <h1 id="title">Grammar practice</h1>
+        <p id="intro"></p>
+      </div>
+      <div class="art" aria-hidden="true">
+        <i class="burst"></i><i class="burst"></i><i class="burst"></i>
+        <div class="paper"><i></i><i></i><i></i></div>
+        <div class="pencil"><i></i><b></b></div>
+      </div>
+    </section>
+    <div class="layout">
+      <aside>
+        <h2 id="topic-heading"></h2>
+        <nav id="topics" aria-labelledby="topic-heading"></nav>
+        <h2 id="level-heading"></h2>
+        <div id="levels" role="group" aria-labelledby="level-heading"></div>
+        <p id="age-note"></p>
+      </aside>
+      <article id="activity" tabindex="-1" aria-labelledby="topic-name"></article>
+    </div>
+    <noscript>Please turn on JavaScript to practise. 请启用 JavaScript 开始练习。</noscript>
+  </main>
+  <footer class="wrap">
+    <span id="save-status" role="status"></span>
+    <span>Lianghuan Bi(Hedy Bi) · <a href="https://github.com/hedybi/second-path-for-kids" rel="noopener" target="_blank">GitHub ↗</a></span>
+  </footer>
+  <script>/* ENGINE */</script>
+  <script>/* BANK */</script>
+  <script>/* ROUNDS */</script>
+  <script>/* APP */</script>
+</body>
+</html>

@@ -3,6 +3,31 @@ import json, importlib.util, argparse, shutil, tempfile, sys
 from content import MODULES
 
 HERE=Path(__file__).resolve().parent
+
+# Keep the navigation outside the lesson iframe, which only allows scripts.
+def link_practice(page, module):
+    topics = {
+        'question-words': [('yes-no', '一般疑问句'), ('wh-questions', '特殊疑问句')],
+        'sentence-punctuation': [('complete-sentences', '辨认完整句子'), ('end-punctuation', '选择句末标点')],
+    }
+    if module not in topics:
+        return
+    base = 'https://hedybi.github.io/second-path-for-kids/grammar-practice.html?lang=zh'
+    links = ''.join(f'<a href="{base}#{topic}">{title} →</a>' for topic, title in topics[module])
+    nav = f'''<nav lang="zh-CN" aria-label="分级语法练习">
+<strong>分级练习</strong>{links}
+</nav>'''
+    style = '''<style>
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;font:15px/1.45 system-ui,sans-serif;color:light-dark(#1d654a,#b2e889)}
+nav a{text-decoration:none;color:inherit;background:light-dark(#e4f6ed,#203424);border-radius:12px;padding:10px 14px}
+nav a:hover{text-decoration:underline}
+</style>'''
+    html = page.read_text(encoding='utf-8')
+    if '<body>' not in html or '</head>' not in html:
+        raise ValueError(f'Unexpected lesson wrapper in {page}')
+    html = html.replace('</head>', style + '\n</head>', 1)
+    page.write_text(html.replace('<body>', '<body>\n' + nav, 1), encoding='utf-8')
+
 parser=argparse.ArgumentParser()
 parser.add_argument('--renderer',required=True,help='Path to visualize/scripts/render.py')
 parser.add_argument('--out',default='.',help='Output folder (default: current directory)')
@@ -34,6 +59,7 @@ for index,m in enumerate(MODULES):
     with tempfile.TemporaryDirectory() as temp:
         source=Path(temp)/'lesson.html';source.write_text(direct)
         r.export_html(source,out/(m['id']+'.html'),title='Second Path · '+m['en'],force=True)
+        link_practice(out / (m['id'] + '.html'), m['id'])
 for name in ['content.py','engine.js','template.html','build.py','verify.cjs']:
     if (HERE/name).exists() and (HERE/name).resolve()!=(out/name).resolve():shutil.copy2(HERE/name,out/name)
 for m in MODULES:
