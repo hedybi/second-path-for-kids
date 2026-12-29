@@ -15,7 +15,7 @@ Second Path helps families observe how learning happens through everyday activit
 | **Learning to Learn** | Family activity cases, one flexible observation template, individual reports and a cumulative learner summary | [Open Learning to Learn](https://hedybi.github.io/second-path-for-kids/) | `dist/index.html`; `dist/studio.html` contains the same version |
 | **Maths & English** | Mathematics and English skill maps, separate provisional Shanghai comparisons, a BNU junior-secondary maths comparison, and linked English grammar practice | [Open Maths & English](https://hedybi.github.io/second-path-for-kids/subject-maps.html) | `subject-maps.html` |
 
-**Practising English today?** Go straight to [Grammar practice](https://hedybi.github.io/second-path-for-kids/grammar-practice.html) or [open it in Chinese](https://hedybi.github.io/second-path-for-kids/grammar-practice.html?lang=zh). You can also reach it from the English tab on the map.
+**Practising English today?** Open the [practice library](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#library), [browse in Chinese](https://hedybi.github.io/second-path-for-kids/grammar-practice.html?lang=zh#library) or [pick a game](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#games). The [English map](https://hedybi.github.io/second-path-for-kids/subject-maps.html#english) has a shortcut to each section.
 
 **The maths game is a separate prototype and is excluded from the Maths & English map release.** Its local file is `dist/math-play.html`; see its description below.
 
@@ -53,7 +53,7 @@ The standalone map page contains five tabs:
 | Tab | Content |
 | --- | --- |
 | Mathematics | All 503 Marble mathematics topics in the original skill map |
-| English | All 286 English topics in the imported Marble inventory, four graded practice topics and eight interactive activities |
+| English | All 286 English topics in the imported Marble inventory, graded practice for all 75 Grammar & Punctuation topics, one extra drill and eight games |
 | Shanghai Mathematics Comparison | Analysed differences, the complete Marble inventory, policy and learning goals, and available textbook evidence |
 | Shanghai English Comparison | The same four views, with separate English sources and outstanding verification needs |
 | BNU Mathematics Comparison | A standalone, bidirectional table comparing 127 contents headings from six 2024-revised BNU junior-secondary books with Marble mathematics topics |
@@ -70,16 +70,20 @@ Thanks to **Yikai Tang** for reporting the unresponsive search field, which we [
 
 ### English grammar practice
 
-Open **English → Grammar practice by topic**. Choose a topic, pick a level, then select **Next example** or **Start practice**. Each example highlights the words or punctuation to notice. Switch between English and Chinese for the instructions, hints and explanations.
+Choose **English → Practice** or open a grammar topic on the map and follow its practice link. Search in Chinese or English, or browse one of eight themes. On a phone, swipe the theme buttons to see more. **Continue** returns to your last practice in the same browser.
 
-| Start a topic | Easy · about 5–8 | Medium · about 9–11 | Hard · about 12–15 |
+The library covers all **75 Grammar & Punctuation topics** in this project's Marble snapshot. The eight themes are sentence basics, nouns and pronouns, verbs and tenses, word choices, phrases and clauses, punctuation, writing and flow, and grammar terms. Wh-questions are linked to *Question Words*. Yes/no questions are a separate extra drill. The exercises, examples, groupings and challenge levels are Second Path adaptations. The coverage count tracks distinct map IDs and does not measure mastery of every subskill.
+
+Choose a level, then try **Next example** or **Start practice**. Each example highlights what to notice. Switch languages to read the instructions, hints and explanations in English or Chinese. Here are four starting points.
+
+| Try a topic | Easy · about 5–8 | Medium · about 9–11 | Hard · about 12–15 |
 | --- | --- | --- | --- |
 | [Yes/no questions](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#yes-no) | Ask with *is*, *are* or *can* | Choose *do*, *does* or *did* | Find the main verb in *The boy who is waving has found his dog.* |
 | [Wh-questions](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#wh-questions) | Ask about a person, thing, place, time or number | Compare asking about the subject and the object | Turn *Where is the exit?* into *Could you tell me where the exit is?* |
 | [Complete sentences](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#complete-sentences) | Find who did what | Recognise commands and join complete ideas | Spot the missing main clause in *Because our torch went out …* |
 | [End punctuation](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#end-punctuation) | Choose between `.`, `?` and `!` | Use the speaker's tone and intention | Compare *Do you know where the key is?* with *I wonder where the key is.* |
 
-**The first four topics contain 60 worked examples and 60 practice questions.** Each topic has three levels. Each level offers five fixed examples and five different questions per round. The browser shuffles the questions and answer choices. Replaying reshuffles the same five questions and avoids repeating the last one immediately. All 20 hard questions and their worked examples include a subordinate clause.
+**The library contains 1,140 worked examples and 1,140 questions.** Each of the 75 topics has three levels with five worked examples and five paired questions per level. That makes 1,125 of each, plus 15 of each in the extra drill. The browser shuffles the five questions and the answer choices. Replay uses the same pool and avoids starting with the last question just seen. Hard practice uses sentences with subordinate clauses. The age bands describe approximate challenge levels. A child can start with Easy at any age.
 
 - **During a round**, choose an answer. A correct answer reveals the explanation and unlocks the next question. A missed attempt gives a clue and another try. **See example** opens the example paired with that question.
 - **After five questions**, the result shows how many were correct on the first attempt without hints or mid-question example help. With at least four independent answers, Easy and Medium offer the next level. Children can accept, stay at the same level or revisit the examples. They can switch levels freely. Ages are approximate guides for these original Second Path materials.
@@ -87,7 +91,7 @@ Open **English → Grammar practice by topic**. Choose a topic, pick a level, th
 
 ### Interactive games
 
-Open **English → Interactive games** to choose from eight activities. The seven Grammar Adventures modules each have five short lessons and 12 core practice questions, with Chinese explanations, English examples and targeted review. The eighth activity focuses on subject–verb agreement. Two starting points for families are listed below.
+Open **English → Games** to [browse eight activities](https://hedybi.github.io/second-path-for-kids/grammar-practice.html#games) separately from the practice library. These links open the published games online. The seven Grammar Adventures modules each have five short lessons and 12 core practice questions, with Chinese explanations, English examples and targeted review. The eighth activity focuses on subject–verb agreement. Two starting points for families are listed below.
 
 In Grammar Adventures, children can use hints and try again until they answer correctly and unlock the next question.
 
@@ -134,7 +138,7 @@ The two main tools and the grammar practice page each have an HTML entry point a
 | `subject-maps.html` | The public Maths & English map |
 | `page.html`, `style.css`, `app.js`, `source.json`, `zh.json` | Map template, presentation, topic data and translations |
 | `shanghai.*`, `audit.*`, `bnu2024.json` | Shanghai and BNU comparison sources |
-| `grammar-practice.html`, `grammar-practice/` | Standalone graded practice page and its editable source. Each card in `bank.js` pairs an example with a question, choices, hint and explanation. |
+| `grammar-practice.html`, `grammar-practice/` | Standalone library and game directory. Edit `catalog.json`, the eight `.lesson` files and `bank.js` to maintain topic mappings, worked examples and questions. |
 | `build-grammar-practice.py`, `check-grammar-practice.mjs` | Bundle and check the graded practice page |
 | `skills/grammar-adventures/` | Editable lessons, generated game pages, documentation and the shared scoring engine |
 | `build-subject-maps.py`, `check-subject-maps.mjs` | Build and check the public map |
@@ -176,9 +180,9 @@ node check-grammar-practice.mjs
 node skills/grammar-adventures/verify.cjs
 ```
 
-Keep `grammar-practice.html` next to `subject-maps.html` to follow links between the two offline. The practice build embeds `skills/grammar-adventures/engine.js` and the files in `grammar-practice/`. Each card lists the correct choice first in the source. The page shuffles choices for learners. Keep the original card order when editing live content because saved rounds refer to those positions.
+Keep `grammar-practice.html` next to `subject-maps.html` to follow links between the two offline. The practice build reads the map inventory (`source.json`, `zh.json`) and checks the 75 IDs in `grammar-practice/catalog.json`. The original four routes and their saved progress use `bank.js`. The eight `.lesson` files provide the remaining 72 topics. Each block contains three levels, with a bilingual rule, an optional task and five pairs. For example, `{Jo|May} [runs/run/running] daily.` gives the learner a question about Jo and a worked example about May. The first choice is correct in the source. Keep the card order stable because saved rounds refer to those positions. The build embeds the scoring engine, library and interface in one HTML file.
 
-If you change a lesson, follow the [grammar build instructions](skills/grammar-adventures/README.md#maintain) to regenerate the shared game, standalone pages, guides and question bank together. Opening the prebuilt activities requires only a browser.
+If you change a Grammar Adventures game, follow the [grammar build instructions](skills/grammar-adventures/README.md#maintain) to regenerate the shared game, standalone pages, guides and question bank together. Opening the prebuilt activities requires only a browser.
 
 ## Publishing and updating GitHub Pages
 

@@ -230,10 +230,17 @@ assert(!get('#topicDetail').innerHTML.includes('class="original-topic"'));
 assert(vm.runInContext('visible().length',sandbox)>0,'Chinese searches work in English mode');
 // All eight game entries must be distinct and open the matching topic.
 vm.runInContext("chooseSubject('English')",sandbox);
-const gameList=get('#grammarGames').innerHTML;
-const gameUrls=[...gameList.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(gameUrls.length,8);assert.equal(new Set(gameUrls).size,8);
 const games=vm.runInContext('grammarGames',sandbox);
+const gameUrls=Array.from(games,g=>g.url);
+assert.equal(gameUrls.length,8);assert.equal(new Set(gameUrls).size,8);
+const catalog=JSON.parse(fs.readFileSync('grammar-practice/catalog.json','utf8'));
+const practicePage=fs.readFileSync('grammar-practice.html','utf8');
+const gameDirectory=vm.runInNewContext(fs.readFileSync('grammar-practice/bank.js','utf8')+'\n'+
+ fs.readFileSync('grammar-practice/library.js','utf8')+'\ngames.map(g=>g.url)',{
+  document:{getElementById:()=>({textContent:practicePage.match(/<script id="catalog" type="application\/json">(.+?)<\/script>/s)[1]})}
+ });
+assert.deepEqual(Array.from(gameDirectory).sort(),gameUrls.slice().sort());
+assert.equal(catalog.length,75);
 for(const game of games){
  vm.runInContext(`selected=${JSON.stringify(game.node)};renderDetail()`,sandbox);
  assert(get('#topicDetail').innerHTML.includes(`href="${game.url}"`),`Wrong game for ${game.node}`);
@@ -244,8 +251,12 @@ for(const lang of langs){
  assert.equal(practice.hidden,false);
  const routes=['yes-no','wh-questions','complete-sentences','end-punctuation'];
  const links=routes.map(id=>'grammar-practice.html?lang='+lang.dataset.lang+'#'+id);
- assert.deepEqual([...practice.innerHTML.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),links);
- assert.equal((get('#grammarGames').innerHTML.match(/<li>/g)||[]).length,8);
+ const base='grammar-practice.html?lang='+lang.dataset.lang+'#';
+ assert.deepEqual([...practice.innerHTML.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[base+'library',base+'games']);
+ for (const {node,practice:route} of catalog) {
+   vm.runInContext(`selected=${JSON.stringify(node)};renderDetail()`,sandbox);
+   assert(get('#topicDetail').innerHTML.includes(`href="${base}${route||node}"`),node);
+ }
  for(const [module,ids,terms] of [
   ['question-words',['mt_6lHBTwQPrS','mt_f8n4txtLej'],['一般疑问句','特殊疑问句','yes/no questions','wh-questions']],
   ['sentence-punctuation',['mt_N8CpN1EJrP','mt_TfOiog-ALs','mt_QEr24lqzvH','mt_u1-UfD0rTH','mt_7oZ2YenzhX'],['什么是句子','完整句子','标点符号','sentence fragments']]
@@ -267,7 +278,7 @@ for(const lang of langs){
  }
  get('#reset').click();
 }
-vm.runInContext("chooseSubject('Mathematics')",sandbox);assert.equal(get('#grammarGames').hidden,true);
+vm.runInContext("chooseSubject('Mathematics')",sandbox);
 assert.equal(get('#grammarPractice').hidden,true);
 langs[0].click();
 bnuTab.click();
@@ -302,7 +313,7 @@ tabs[0].click();
 assert.equal(get('#bnuComparisonPanel').hidden,true);assert.equal(get('#subjectPanel').hidden,false);
 assert.equal((get('#mapCanvas').innerHTML.match(/class="topic-node"/g)||[]).length,503);
 console.log('PASS: BNU comparison is a separate top-level tab with both textbook → Marble and Marble → textbook tables, six book filters, bilingual text and explicit non-coverage caveats.');
-console.log('PASS: four graded practice links and eight grammar games in both languages, matching topic-detail links, hidden on mathematics.');
+console.log('PASS: 75 practice links, compact directory and eight grammar games in both languages, matching topic-detail links, hidden on mathematics.');
 console.log('PASS: 503 mathematics topics, 286 English topics, 856 Chinese titles and guides, 21 translated domains, 1,639 unique direct relationships with valid endpoints, DAG, full layout coverage, two subject tabs, two Shanghai tabs, one BNU comparison tab and standalone script syntax.');
 console.log('PASS: rendered Chinese labels and guides for every map topic; English references collapsed; bilingual search, tabs, reset, language switching and preference saving. Browser layout not tested.');
 

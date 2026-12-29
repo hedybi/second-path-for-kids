@@ -478,8 +478,8 @@ const topics = [
         goal: ["Listen for a calm statement, a question or a shout. Choose . ? or !", "读读语气。是在平静地说、直接发问，还是大声感叹？选出 . ? 或 !"],
         cards: [
           {
-            example: ["A calm statement", "The kite is red[.]"],
-            note: ["Use a full stop for a calm statement about the kite.", "平静地告诉别人风筝是红色的，末尾用英文句号，一个小圆点。"],
+            example: ["A calm statement", "[T]he kite is red[.]"],
+            note: ["Start with a capital T. End this calm statement with a full stop.", "开头的 T 要大写。平静地告诉别人风筝是红色的，末尾用英文句号，一个小圆点。"],
             ask: ["Read this as a calm fact. Choose the final mark.", "平静地告诉别人你有一顶帽子。末尾加什么？"],
             text: "I have a hat___",
             choices: [".", "?", "!"],

@@ -5,7 +5,6 @@ const prefix = "second-path-grammar-v1:";
 const languageKey = "second-path-map-language";
 const themeKey = "second-path-map-theme";
 const levelIds = ["easy", "medium", "hard"];
-const topicIcons = ["?", "Wh", "Aa", "!"];
 const progress = new Map();
 let saved = true;
 
@@ -26,13 +25,134 @@ const esc = text => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replac
 const marked = text => esc(text).replace(/\[([^\]]+)\]/g, "<mark>$1</mark>");
 let topic, level, round;
 
+let view = "library";
+let group = "basics";
+const search = $("#library-search");
+
 function openTopic() {
   const [id, slug] = location.hash.slice(1).split("/");
-  topic = topics.find(item => item.id === id) ||
-    topics.find(item => item.id === read(prefix + "last")) || topics[0];
+  topic = topics.find(item => item.id === id || item.node === id);
+  if (!topic) {
+    view = id === "games" ? "games" : "library";
+    if (id === "library" && Object.hasOwn(groups, slug)) {
+      group = slug;
+      search.value = "";
+    }
+    render();
+    return;
+  }
+  view = "exercise";
+  group = topic.group;
   const levelId = levelIds.includes(slug) ? slug : read(prefix + topic.id);
   selectLevel(Math.max(0, levelIds.indexOf(levelId)));
 }
+
+function directoryTiles() {
+  const matches = findTopics(group, search.value);
+  const searching = Boolean(normalizeQuery(search.value));
+  $("#clear-search").hidden = !search.value;
+  for (const button of all("[data-group]")) {
+    button.setAttribute("aria-pressed", String(!searching && button.dataset.group === group));
+  }
+  const heading = searching ? t("Search results", "搜索结果") : t(...groups[group]);
+  const count = matches.filter(item => !item.bonus).length;
+  const bonus = matches.length - count;
+  $("#matches").textContent = heading + " · " +
+    (count ? t(count + (count === 1 ? " topic" : " topics"), count + " 个知识点") : "") +
+    (bonus ? (count ? " + " : "") + t("1 extra", "1 项加练") : "") +
+    (!matches.length ? t("No matches", "没有找到") : "");
+  $("#cards").innerHTML = matches.map(item => {
+    const tag = item.bonus ? t("Extra", "加练") : t(...groups[item.group]);
+    const pair = item.levels[0].cards[0].example;
+    const model = (item.id === "wh-questions" ? pair[0] : pair[1]).replace(/[\[\]]/g, "");
+    const [before, after] = model.split(" → ");
+    const sample = after && /[.!?]$/.test(after) ? after : before.replace(/^noun · | · cat$/g, "");
+    const status = read(prefix + item.id);
+    return `<a class="tile" href="#${item.id}" data-topic="${item.id}">
+      <span class="tile-top"><b>${tag}</b><span aria-hidden="true">${status ? "↻" : "→"}</span></span>
+      <strong>${esc(t(...item.name))}</strong>
+      <small lang="en">${esc(sample)}</small></a>`;
+  }).join("") || `<p>${t("Try a shorter word like “verb”, or choose a group.", "试试搜「动词」这样短一点的词，或选一个主题。")}</p>`;
+}
+
+function showDirectory() {
+  $("#groups-title").innerHTML = t("Browse by theme", "按主题找练习") +
+    '<span class="swipe">' + t("Swipe for more →", "左右滑动看更多 ↔") + '</span>';
+  $("#groups").innerHTML = Object.entries(groups).map(([id, labels]) => {
+    const count = catalog.filter(row => row.group === id).length;
+    return `<button data-group="${id}"><i aria-hidden="true">${labels[2]}</i>${t(...labels)}<small>${count}</small></button>`;
+  }).join("");
+  search.placeholder = t("Search all topics", "搜知识点，如疑问句、逗号");
+  search.setAttribute("aria-label", search.placeholder);
+  $("#search-button").textContent = t("Search", "搜索");
+  $("#clear-search").textContent = t("Clear", "清空");
+  directoryTiles();
+  const strip = $("#groups");
+  const active = $("#groups [aria-pressed=true]");
+  if (active && strip.scrollWidth > strip.clientWidth) {
+    strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+  }
+}
+
+function showGames() {
+  $("#arcade").innerHTML = games.map(game => `
+    <a class="tile" href="${game.url}">
+      <span class="tile-top"><i aria-hidden="true">${game.icon}</i>${t("Ages ", "约 ")}${game.age}${t("", " 岁")}</span>
+      <strong>${t(...game.name)}</strong>
+      <small lang="en">${game.sample}</small>
+      <b>${t("Play", "开始游戏")} →</b>
+    </a>`).join("");
+}
+
+function showNavigation() {
+  const exercise = view === "exercise";
+  const arcade = view === "games";
+  $("#directory").hidden = view !== "library";
+  $("#arcade").hidden = !arcade;
+  $(".layout").hidden = !exercise;
+  $("#title").textContent = arcade ? t("Grammar games", "语法互动游戏") : t("Grammar & punctuation", "英语语法与标点");
+  $("#intro").textContent = arcade
+    ? t("Choose a game. Watch the examples, then try it yourself. Game instructions are in Chinese.",
+      "挑一个游戏。先看句子怎么变，再动手试一试。")
+    : t("Choose a topic and a level. See how it works, then try five questions.",
+      "选一个知识点和难度。先看例题，再挑战 5 道题。");
+  document.title = (topic ? t(...topic.name) : $("#title").textContent) + " · Second Path for Kids";
+  $("#to-library").innerHTML = (exercise ? "← " : "") + t("Practice", "分级练习") + ` <b>${catalog.length}</b>`;
+  $("#to-games").innerHTML = t("Games", "互动游戏") + ` <b>${games.length}</b>`;
+  for (const link of all(".switcher a")) link.removeAttribute("aria-current");
+  if (!exercise) $(arcade ? "#to-games" : "#to-library").setAttribute("aria-current", "page");
+  const lastId = read(prefix + "last");
+  const last = topics.find(item => item.id === lastId);
+  $("#resume").hidden = exercise || !last;
+  if (last && !exercise) {
+    $("#resume").href = "#" + last.id;
+    $("#resume").textContent = t("Continue · ", "继续上次 · ") + t(...last.name) + " →";
+  }
+  if (arcade) showGames();
+  if (view === "library") showDirectory();
+}
+
+$("#groups").addEventListener("click", event => {
+  const button = event.target.closest("button[data-group]");
+  if (!button) return;
+  group = button.dataset.group;
+  search.value = "";
+  directoryTiles();
+  updateUrl();
+  button.scrollIntoView({ block: "nearest", inline: "nearest" });
+});
+search.addEventListener("input", directoryTiles);
+$("#find").addEventListener("submit", event => {
+  event.preventDefault();
+  directoryTiles();
+  const result = $("#cards a");
+  if (result) result.focus();
+});
+$("#clear-search").addEventListener("click", () => {
+  search.value = "";
+  directoryTiles();
+  search.focus();
+});
 
 function selectLevel(index, invited = false) {
   level = index;
@@ -56,14 +176,14 @@ function updateUrl() {
   // Preserve the selected language on shared links that specify it.
   const url = new URL(location.href);
   if (url.searchParams.has("lang")) url.searchParams.set("lang", lang);
-  url.hash = topic.id + "/" + levelIds[level];
+  url.hash = view === "exercise" ? topic.id + "/" + levelIds[level] :
+    view === "library" ? "library/" + group : "games";
   try { history.replaceState(null, "", url); } catch {}
 }
 
 function displaySettings() {
   const theme = document.documentElement.dataset.theme;
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-  document.title = t("Grammar practice", "英语语法练习") + " · Second Path for Kids";
   $('meta[name="theme-color"]').content = theme === "dark" ? "#090d0b" : "#ffffff";
   $("#themes").setAttribute("aria-label", t("Appearance", "显示模式"));
   for (const button of all("[data-theme-choice]")) {
@@ -78,17 +198,13 @@ function displaySettings() {
     button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
   }
   $("#back").textContent = $("#mobile-back").textContent = t("← English map", "← 返回英语图谱");
-  $("#title").textContent = t("Grammar practice", "英语语法练习");
-  $("#intro").textContent = t("Pick a topic and a level. Try an example, then solve five questions.",
-    "选一个语法点和难度，先看例题，再挑战 5 道题。");
-  $("#topic-heading").textContent = t("Choose a topic", "选语法点");
+  showNavigation();
+  if (!topic) return;
+  $("#more-topics").href = "#library/" + topic.group;
+  $("#more-topics").textContent = t("← More in ", "← 返回") + t(...groups[topic.group]);
   $("#level-heading").textContent = t("Choose a level", "选难度");
   $("#age-note").textContent = t("Ages are a guide. Start anywhere and switch at any time.",
     "年龄仅供参考。零基础可以从简单开始，随时换档。");
-  $("#topics").innerHTML = topics.map((item, index) =>
-    `<a href="#${item.id}" data-topic="${item.id}" ${item === topic ? 'aria-current="true"' : ''}>
-      <i aria-hidden="true">${topicIcons[index]}</i>${t(...item.name)}
-    </a>`).join("");
   $("#levels").innerHTML = levels.map((item, i) =>
     `<button data-level="${i}" aria-pressed="${level === i}">${t(...item.name)}
       <small>${t("Ages " + item.ages, "约" + item.ages + "岁")}</small>
@@ -121,9 +237,14 @@ function exampleContent(cards) {
 
 function choiceButtons(card, index, record) {
   const last = record.attempts.at(-1);
-  const marks = topic.id === "end-punctuation";
+  const symbols = {
+    ".": t("Full stop", "句号"), "?": t("Question mark", "问号"), "!": t("Exclamation mark", "感叹号"),
+    ",": t("Comma", "逗号"), ":": t("Colon", "冒号"), ";": t("Semicolon", "分号"),
+    "—": t("Dash", "破折号"), "…": t("Ellipsis", "省略号"),
+    "(": t("Opening bracket", "左括号"), ")": t("Closing bracket", "右括号")
+  };
+  const marks = card.choices.every(value => value.trim().split(/ +/).every(mark => Object.hasOwn(symbols, mark)));
   const classes = marks ? "choices marks" : "choices";
-  const symbols = { ".": t("Full stop", "句号"), "?": t("Question mark", "问号"), "!": t("Exclamation mark", "感叹号") };
   return `<div role="group" aria-labelledby="prompt" class="${classes}">
     ${round.options[index].map((option, position) => {
       const value = card.choices[option];
@@ -163,7 +284,7 @@ function practiceContent(cards) {
     ${choiceButtons(card, index, record)}
     ${help ? `<div class="feedback ${solved ? "good" : ""}" tabindex="-1" role="status">
       <strong class="feedback-title">${message}</strong>
-      ${t(...(solved ? card.why : card.hint))}</div>` : ""}
+      ${esc(t(...(solved ? card.why : card.hint)))}</div>` : ""}
     <div class="actions">
       <div class="assist">
         ${!help ? `<button data-action="hint">${t("Hint", "给我提示")}</button>` : ""}
@@ -171,6 +292,11 @@ function practiceContent(cards) {
       </div>
       <button class="primary" data-action="next" ${solved ? "" : "disabled"}>${next} →</button>
     </div>`;
+}
+
+function nextTopic() {
+  const related = findTopics(topic.group, "");
+  return related[(related.indexOf(topic) + 1) % related.length];
 }
 
 function summaryContent(cards) {
@@ -186,7 +312,7 @@ function summaryContent(cards) {
       `想试试${next.name[1]}档吗？这组题大约适合 ${next.ages} 岁的孩子。`);
   }
   const replay = invite ? t(`Stay on ${levels[level].name[0]}`, `继续练${levels[level].name[1]}`) : t("Play again", "再练一轮");
-  const other = topics[(topics.indexOf(topic) + 1) % topics.length];
+  const other = nextTopic();
   return `<div class="results">
       <h3>${t("You solved all five!", "5 道题都做对啦！")}</h3>
       <p>${t(`You solved <strong>${independent} of 5</strong> on your first try without help.`,
@@ -206,6 +332,12 @@ function summaryContent(cards) {
 }
 
 function render() {
+  if (!topic) {
+    displaySettings();
+    $("#save-status").textContent = saved ? t("Practice progress stays in this browser.", "练习进度保存在此浏览器。")
+      : t("Storage unavailable. Progress lasts only on this page.", "无法存储，离开或刷新后进度会丢失。");
+    return;
+  }
   const cards = topic.levels[level].cards;
   const key = topic.id + "/" + levelIds[level];
   write(prefix + key, JSON.stringify(round));
@@ -274,7 +406,7 @@ activity.addEventListener("click", event => {
     focusActivity();
     return;
   } else if (action === "other") {
-    location.hash = topics[(topics.indexOf(topic) + 1) % topics.length].id;
+    location.hash = nextTopic().id;
     return;
   } else return;
   render();
@@ -308,7 +440,7 @@ for (const button of all("[data-theme-choice]")) {
 
 window.addEventListener("hashchange", () => {
   openTopic();
-  const levelsPanel = $("#level-heading");
+  const levelsPanel = topic ? $("#level-heading") : $(".switcher");
   if (levelsPanel.getBoundingClientRect().top < 0) levelsPanel.scrollIntoView({ block: "start" });
 });
 openTopic();

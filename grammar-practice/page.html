@@ -50,13 +50,33 @@
         <div class="pencil"><i></i><b></b></div>
       </div>
     </section>
-    <div class="layout">
+    <nav class="switcher" aria-label="Practice and games / 练习与游戏">
+      <a href="#library" id="to-library"></a>
+      <a href="#games" id="to-games"></a>
+      <a id="resume" hidden></a>
+    </nav>
+    <section id="directory" hidden>
       <aside>
-        <h2 id="topic-heading"></h2>
-        <nav id="topics" aria-labelledby="topic-heading"></nav>
+        <h2 id="groups-title"></h2>
+        <div id="groups" role="group" aria-labelledby="groups-title"></div>
+      </aside>
+      <div class="shelf">
+        <form id="find" role="search">
+          <input id="library-search" type="search" enterkeyhint="search" autocomplete="off">
+          <button class="primary" id="search-button"></button>
+          <button type="button" id="clear-search" hidden></button>
+        </form>
+        <h2 id="matches" aria-live="polite"></h2>
+        <div id="cards" class="tiles"></div>
+      </div>
+    </section>
+    <section id="arcade" class="tiles" hidden></section>
+    <div class="layout" hidden>
+      <aside>
         <h2 id="level-heading"></h2>
         <div id="levels" role="group" aria-labelledby="level-heading"></div>
         <p id="age-note"></p>
+        <a id="more-topics" href="#library"></a>
       </aside>
       <article id="activity" tabindex="-1" aria-labelledby="topic-name"></article>
     </div>
@@ -64,10 +84,13 @@
   </main>
   <footer class="wrap">
     <span id="save-status" role="status"></span>
+    <span><a href="https://github.com/withmarbleapp/os-taxonomy" target="_blank" rel="noopener">Marble Skill Taxonomy</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>
     <span>Lianghuan Bi(Hedy Bi) · <a href="https://github.com/hedybi/second-path-for-kids" rel="noopener" target="_blank">GitHub ↗</a></span>
   </footer>
   <script>/* ENGINE */</script>
   <script>/* BANK */</script>
+  <script id="catalog" type="application/json">/* CATALOG */</script>
+  <script>/* LIBRARY */</script>
   <script>/* ROUNDS */</script>
   <script>/* APP */</script>
 </body>
