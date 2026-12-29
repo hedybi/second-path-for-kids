@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>Grammar practice · Second Path for Kids</title>
+  <title>Grammar Quest · Second Path for Kids</title>
   <script>
     try {
       if (localStorage.getItem("second-path-map-theme") === "dark") {
@@ -41,18 +41,29 @@
     <section class="banner">
       <div>
         <a id="mobile-back" href="subject-maps.html#english">← English map</a>
-        <h1 id="title">Grammar practice</h1>
+        <h1 id="title">Grammar Quest</h1>
         <p id="intro"></p>
       </div>
-      <div class="art" aria-hidden="true">
-        <i class="burst"></i><i class="burst"></i><i class="burst"></i>
-        <div class="paper"><i></i><i></i><i></i></div>
-        <div class="pencil"><i></i><b></b></div>
-      </div>
+      <svg class="bunny" viewBox="0 0 256 115" aria-hidden="true">
+        <path d="M0 110Q55 53 102 94Q185 38 256 98V115H0" fill="#7ed5ac"/>
+        <path d="M34 112Q130 52 211 115" fill="#43b18a"/>
+        <path d="M30 68C55 3 100 75 62 77C31 77 40 24 106 30" stroke="#22694f" fill="none" stroke-dasharray="5 6" stroke-width="2" stroke-linecap="round"/>
+        <g stroke="#254a43" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7">
+          <path d="M97 122Q93 75 137 76T181 124" fill="#ffd264"/>
+          <path d="M111 46C76 -2 107 -14 131 40L145 39C145 -11 181 -6 163 44C210 80 165 104 131 100C72 96 72 66 111 46Z" fill="#fffcf6"/>
+          <path d="M111 21L119 36M160 19L156 34" stroke="#ffacb5" stroke-width="6"/>
+          <path d="M109 69v4m43-6v4" stroke-width="5"/>
+          <path d="M125 78q4 6 10 -1" fill="none"/>
+          <path d="M96 81h7m54-4h8" stroke="#ffacb5" stroke-width="6"/>
+          <path d="M104 107q-13-30-23-20q-12 11 8 23m76-9q23-26 28-11q3 10-16 19" fill="#fffcf6"/>
+          <path d="M202 32l10 15 18 2-12 14 3 18-18-7-16 8 2-18-13-13 18-3Z" fill="#ffcd57" transform="rotate(12 202 55)"/>
+        </g>
+        <path d="M205 8l3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM29 24l3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#ec779d"/>
+      </svg>
     </section>
-    <nav class="switcher" aria-label="Practice and games / 练习与游戏">
-      <a href="#library" id="to-library"></a>
-      <a href="#games" id="to-games"></a>
+    <nav class="quest-tools">
+      <button id="to-library"></button>
+      <button id="shuffle"></button>
       <a id="resume" hidden></a>
     </nav>
     <section id="directory" hidden>
@@ -70,13 +81,12 @@
         <div id="cards" class="tiles"></div>
       </div>
     </section>
-    <section id="arcade" class="tiles" hidden></section>
     <div class="layout" hidden>
       <aside>
         <h2 id="level-heading"></h2>
         <div id="levels" role="group" aria-labelledby="level-heading"></div>
         <p id="age-note"></p>
-        <a id="more-topics" href="#library"></a>
+        <div id="trail" role="status"></div>
       </aside>
       <article id="activity" tabindex="-1" aria-labelledby="topic-name"></article>
     </div>
@@ -90,6 +100,7 @@
   <script>/* ENGINE */</script>
   <script>/* BANK */</script>
   <script id="catalog" type="application/json">/* CATALOG */</script>
+  <script id="demos" type="application/json">/* DEMOS */</script>
   <script>/* LIBRARY */</script>
   <script>/* ROUNDS */</script>
   <script>/* APP */</script>

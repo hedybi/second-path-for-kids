@@ -10,21 +10,6 @@ const groups = {
   writing: ["Writing & flow", "写作与衔接", "¶"],
   terms: ["Grammar terms", "语法术语", "A–Z"]
 };
-const games = [
-  ["question-words", "Yes/no & Wh-questions", "一般疑问句与特殊疑问句", "5–6", "Wh", "Where is the rabbit?"],
-  ["sentence-punctuation", "Sentences & punctuation", "完整句子与标点", "5–8", "?!", "The puppy runs."],
-  ["agreement", "Subject–verb agreement", "主谓一致与第三人称单数", "6–7", "+s", "She likes apples."],
-  ["sentence-agreement", "Agreement in sentences", "句子中的一致关系", "8–10", "⇄", "They pack their bags."],
-  ["plurals-and-possessives", "Plurals & possessives", "名词复数与所有格", "8–9", "’s", "The girls’ bikes."],
-  ["simple-tenses", "Past, present & future", "一般过去、现在与将来时", "8–9", "–ed", "We walked home."],
-  ["standard-verb-forms", "Standard verb forms", "标准英语动词形式", "8–9", "V", "I have seen a fox."],
-  ["progressive-tenses", "Progressive tenses", "进行时态", "9–10", "ing", "It is raining."]
-].map(([slug, en, zh, age, icon, sample]) => ({
-  name: [en, zh], age, icon, sample,
-  url: "https://hedybi.github.io/second-path-for-kids/skills/" +
-    (slug === "agreement" ? "subject-verb-agreement/game.html" : "grammar-adventures/" + slug + ".html")
-}));
-
 // Store the common bilingual teaching text once per level in the offline file.
 function unpackLevel({ rule, goal, cards }) {
   return { goal, cards: cards.map(({ model, text, choices, hint }) => {
@@ -54,6 +39,7 @@ const searchAliases = {
   "mt_ntqNLHsj5n": "列举 英文标点符号 英语标点符号 标点符号 comma",
   "mt_AfIzLRvMgW": "附加问句 反义疑问句 反意疑问句 tag questions",
   "mt_YQ64pzcLDl": "定语从句 关系代词 relative pronouns",
+  "mt_ay0qkGj0jg": "be 动词 be verbs verb to be am is are am/is/are was were have has had",
   "mt_u7Jxjjatkh": "三单 单三 第三人称单数 third person singular"
 };
 function normalizeQuery(text) {
@@ -69,3 +55,82 @@ function findTopics(group, query) {
     ? indexByTopic.get(item.id).some(label => label.includes(term))
     : item.group === group);
 }
+
+// Each topic has one game. A concrete prompt leads, the formal map title is
+// still available for search. Advanced levels keep their own rule and task.
+const beTopic = "mt_ay0qkGj0jg";
+const starters = [beTopic, "yes-no", "wh-questions", "complete-sentences", "end-punctuation",
+  "mt_of2GggtxFl", "mt_u7Jxjjatkh", "mt_18qkgxr_-T", "mt_VY3rBq8RyP", "mt_uM6q_KBWKy"];
+const friendly = {
+  "yes-no": ["Can you answer yes or no?", "能用 Yes 或 No 回答吗？"],
+  "wh-questions": ["What do you want to find out?", "想知道什么？选对开头的词！"],
+  "complete-sentences": ["Is the idea complete?", "一句话说完了吗？"],
+  "end-punctuation": ["Which mark goes at the end?", "该用句号、问号，还是感叹号？"],
+  [beTopic]: ["Am, is or are?", "谁和 am、is、are 做搭档？"],
+  "mt_u7Jxjjatkh": ["She runs. They run.", "她跑、他们跑，哪个要加 s？"],
+  "mt_of2GggtxFl": ["Where does the space go?", "空格该放在哪里？"],
+  "mt_18qkgxr_-T": ["One cat, two cats", "一只猫，两只猫，哪里变了？"],
+  "mt_VY3rBq8RyP": ["In, on or under?", "在里面、上面，还是下面？"],
+  "mt_uM6q_KBWKy": ["Which letter needs a capital?", "哪个字母要大写？"],
+  "mt_yBJyCfhtem": ["What can you see or touch?", "什么东西看得见、摸得着？"],
+  "mt_2NfIKEYdbm": ["Whose is it?", "这是谁的东西？"],
+  "mt_bn5ggh84qD": ["How many? Whose?", "有几个？是谁的？"],
+  "mt_Of-WsrRQ8B": ["Yesterday, every day or tomorrow?", "昨天、每天，还是明天？"],
+  "mt_mkDqmejLMw": ["What’s happening now?", "现在正在做什么？"],
+  "mt_YXVQaufkKO": ["How can we ask for both?", "两样都要，怎么说？"],
+  "mt_2l06snztdP": ["An apple or a pear?", "一个苹果、一个梨，开头怎么说？"],
+  "mt_ntqNLHsj5n": ["Where does the list pause?", "说到哪儿该停一下？"]
+};
+const demos = JSON.parse(document.getElementById("demos").textContent);
+function demoFor(item, tier, index = 0) {
+  if (item.id === "yes-no") {
+    const questions = demos.mt_6lHBTwQPrS;
+    if (tier === 0 && (index === 2 || index === 4)) {
+      return [["Can she swim?", "她会游泳吗？"], ["Can the rabbit hop?", "兔子会跳吗？"]];
+    }
+    if (tier === 0) {
+      const pair = [questions[0][0], ["Are the rabbits in the garden?", "兔子们在花园里吗？"]];
+      return index === 0 ? pair : pair.reverse();
+    }
+    return [questions[4][0], ["Did Mia like the apples?", "米娅喜欢刚才那些苹果吗？"]];
+  }
+  if (item.id === beTopic && tier === 0) {
+    const model = item.levels[0].cards[index].example[1].replace(/[\[\]]/g, "");
+    return demos.mt_u7Jxjjatkh[3].filter(([sentence]) => sentence !== model);
+  }
+  if (item.id === "wh-questions" && tier === 0) {
+    const examples = demos.mt_6lHBTwQPrS;
+    // Keep the first swap on the same question word as the puzzle.
+    return [
+      [examples[1][0], examples[4][2]],
+      [examples[1][1], examples[4][1]],
+      [examples[2][0], examples[0][1]],
+      [examples[2][1], ["When is the party over?", "聚会什么时候结束？"]],
+      [["How many apples are there?", "有几个苹果？"], ["How many cats can you see?", "你能看到几只猫？"]]
+    ][index];
+  }
+  const node = item.id === "end-punctuation" ? "mt_N8CpN1EJrP" : item.node;
+  const lesson = {
+    "wh-questions": [1, 4, 0],
+    "complete-sentences": [0, 1, 1], "end-punctuation": [2, 4, 3],
+    "mt_u7Jxjjatkh": [0, 1, 2], "mt_2NfIKEYdbm": [3, 4, 3],
+    "mt_bn5ggh84qD": [0, 1, 2], "mt_Of-WsrRQ8B": [0, 4, 3],
+    "mt_ay0qkGj0jg": [0, 0, 4], "mt_mkDqmejLMw": [0, 1, 4]
+  }[item.id];
+  return lesson ? demos[node][lesson[tier]] : null;
+}
+
+function titleFor(item, tier) {
+  if (tier === 0 && friendly[item.id]) return friendly[item.id];
+  return item.name;
+}
+
+// Skip unfinished rounds when drawing a fresh opening puzzle. Pick another
+// topic on the next visit. The fallback resumes a round if all are underway.
+function pickStarter(previous, busy) {
+  const choices = starters.filter(id => id !== previous);
+  const free = choices.filter(id => !busy(id));
+  const available = free.length ? free : choices;
+  return available[Math.floor(Math.random() * available.length)];
+}
+

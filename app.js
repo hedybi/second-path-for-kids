@@ -25,55 +25,40 @@ const domainLabel=d=>lang==='zh'?(data.domainZh[d]||d):d;
 const subjectNames={'Mathematics':'数学','English':'英语','History':'历史','Learning to Learn':'学会学习','Life Skills':'生活技能','Personal & Social Development':'个人与社会发展','Science':'科学'};
 const subjectLabel=s=>t(s,subjectNames[s]||s);
 const topicLabel=n=>lang==='zh'?data.zh[n.id].name:n.name;
-const grammarGuideUrl='https://github.com/hedybi/second-path-for-kids/blob/main/skills/subject-verb-agreement/README.md';
-const grammarHubUrl='https://github.com/hedybi/second-path-for-kids/tree/main/skills/grammar-adventures';
-const grammarGameUrl='https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/game.html';
-const grammarOriginalGameUrl='https://hedybi.github.io/second-path-for-kids/skills/subject-verb-agreement/game.html';
-const grammarModules={'mt_6lHBTwQPrS':'question-words','mt_f8n4txtLej':'question-words','mt_N8CpN1EJrP':'sentence-punctuation','mt_TfOiog-ALs':'sentence-punctuation','mt_QEr24lqzvH':'sentence-punctuation','mt_u1-UfD0rTH':'sentence-punctuation','mt_7oZ2YenzhX':'sentence-punctuation','mt_2NfIKEYdbm':'sentence-agreement','mt_bn5ggh84qD':'plurals-and-possessives','mt_Of-WsrRQ8B':'simple-tenses','mt_ay0qkGj0jg':'standard-verb-forms','mt_mkDqmejLMw':'progressive-tenses'};
-const grammarGames=[
+const grammarNames=[
  {node:'mt_6lHBTwQPrS',en:'Yes/No & Wh-Questions',zh:'一般疑问句与特殊疑问句',age:'5–6',
   keywords:'疑问词与提问 一般疑问句 特殊疑问句 一般疑问句和特殊疑问句 yes/no questions yes or no questions yes-no questions wh questions wh-questions question words general questions special questions',
   preview:['Is the rabbit in the garden? → Yes, it is. Where is the rabbit? → In the garden.', 'Is the rabbit in the garden? 可以答 Yes, it is. 换成 Where is the rabbit? 就要说出地点，比如 In the garden.']},
  {node:'mt_N8CpN1EJrP',en:'Complete Sentences & Punctuation',zh:'完整句子与标点',age:'5–8',
   keywords:'什么是句子 什么是完整的句子 什么是完整句子 完整的句子 完整句子与标点 英文标点符号 英语标点符号 句末标点 句号 问号 感叹号 句首大写 句子片段 complete sentences sentence fragments what is a sentence punctuation full stop period question mark exclamation mark',
   preview:['“The puppy” names a dog. What does it do? Add a verb to finish the thought. “The puppy runs.”', 'The puppy 只说了谁。加上 runs，就有了一句完整的话。试着为陈述、提问和感叹选对末尾的标点。']},
- {node:'mt_u7Jxjjatkh',en:'Subject–verb agreement · third-person singular',zh:'主谓一致 · 第三人称单数',age:'6–7',url:grammarOriginalGameUrl},
+ {node:'mt_u7Jxjjatkh',en:'Subject–verb agreement · third-person singular',zh:'主谓一致 · 第三人称单数',age:'6–7'},
  {node:'mt_2NfIKEYdbm',en:'Agreement in Sentences',zh:'句子中的一致关系',age:'8–10'},
  {node:'mt_bn5ggh84qD',en:'Plurals & Possessives',zh:'名词复数与所有格',age:'8–9'},
  {node:'mt_Of-WsrRQ8B',en:'Simple Past, Present & Future',zh:'一般过去、现在与将来时',age:'8–9'},
- {node:'mt_ay0qkGj0jg',en:'Standard English Verb Forms',zh:'标准英语动词形式',age:'8–9'},
+ {node:'mt_ay0qkGj0jg',en:'Verb forms · am, is, are',zh:'be 动词 · am / is / are',age:'8–9',keywords:'be动词 be 动词 verb to be am is are was were'},
  {node:'mt_mkDqmejLMw',en:'Progressive Tenses',zh:'进行时态',age:'9–10'}
-].map(g=>({...g,url:g.url||grammarGameUrl.replace('game.html',grammarModules[g.node]+'.html')}));
-const gameByModule=new Map(grammarGames.filter(g=>grammarModules[g.node]).map(g=>[grammarModules[g.node],g]));
-const practiceTopics = [
- {id:'yes-no', module:'question-words', title:['Yes/no questions','一般疑问句']},
- {id:'wh-questions', module:'question-words', title:['Wh-questions','特殊疑问句']},
- {id:'complete-sentences', module:'sentence-punctuation', title:['Complete sentences','辨认完整句子']},
- {id:'end-punctuation', module:'sentence-punctuation', title:['End punctuation','选择句末标点']}
-];
+ ];
 function practiceLinks(n) {
- const module=grammarModules[n.id];
- const items=practiceTopics.filter(item=>item.module===module);
- // The three original map routes keep their familiar names and saved progress.
- // Other nodes can link straight to their Marble ID.
- if(n.domain==='Grammar & Punctuation' && !['mt_6lHBTwQPrS','mt_N8CpN1EJrP','mt_QEr24lqzvH'].includes(n.id)){
-  items.unshift({id:n.id,title:['Practise this topic','练习这个知识点']});
- }
- if(!items.length)return '';
- const links=items.map(item=>
-  `<a href="grammar-practice.html?lang=${lang}#${item.id}">${t(...item.title)} <span aria-hidden="true">→</span></a>`
- ).join('');
- return `<nav class="practice-links" aria-label="${t('Practice by topic','分级语法练习')}">${links}</nav>`;
+ if (n.domain!=='Grammar & Punctuation' && n.id!=='mt_f8n4txtLej') return '';
+ const routes = {
+  mt_6lHBTwQPrS:['wh-questions','yes-no'], mt_f8n4txtLej:['wh-questions','yes-no'],
+  mt_N8CpN1EJrP:['complete-sentences','end-punctuation'], mt_QEr24lqzvH:['end-punctuation']
+ }[n.id] || [n.id];
+ const links=routes.map(id=>{
+  const label=id==='wh-questions'?t('Wh-questions','特殊疑问句'):id==='yes-no'?t('Yes/no questions','一般疑问句'):
+   id==='complete-sentences'?t('Complete sentences','完整句子'):id==='end-punctuation'?t('End punctuation','句末标点'):
+   id==='mt_ay0qkGj0jg'?t('Play · am, is, are','闯关 · am / is / are'):t('Play this quest','开始这一关');
+  const route=id==='mt_ay0qkGj0jg'?id+'/easy':id;
+  return `<a href="grammar-practice.html?lang=${lang}#${route}">${label} <span aria-hidden="true">→</span></a>`;
+ }).join('');
+ const sample = grammarNames.find(g=>g.node===n.id)?.preview;
+ return `<nav class="practice-links" aria-label="${t('Grammar Quest','小兔语法闯关')}">${links}</nav>`+
+   (sample?`<p>${esc(t(...sample))}</p>`:'');
 }
-const grammarAdventureResource=n=>{
- const module=grammarModules[n.id],game=gameByModule.get(module);
- const preview=game.preview?t(...game.preview):t('Explore examples, then try 12 questions with hints and a fresh set for review.','先看例句怎么变，再做 12 道练习。遇到困难可以看提示、换句子再练。');
- return `<div class="chinese-guide"><h3>${t('Grammar Adventures','语法探险队')} · ${esc(t(game.en,game.zh))}</h3><p>${esc(preview)}</p><p><a href="${game.url}" target="_blank" rel="noopener">${t('Play grammar game','打开语法游戏')} ↗</a> · <a href="${grammarHubUrl.replace('/tree/','/blob/')}/${module}.md" target="_blank" rel="noopener">${t('Module guide','模块说明')} ↗</a></p></div>`;
-};
-const grammarResource=()=>`<div class="chinese-guide"><h3>${t('Interactive game · Subject–verb agreement','互动游戏 · 主谓一致')}</h3><p>${t('Explore the animated lessons and sentence experiments, then practise third-person singular forms with hints and retries. Chinese explanations with simple English examples.','先看动画课堂和句子实验，再通过闯关练习第三人称单数。中文讲解配简单英文例句，提供提示并允许重试。')}</p><p><a href="${grammarOriginalGameUrl}" target="_blank" rel="noopener">${t('Play grammar game','打开语法游戏')} ↗</a> · <a href="${grammarGuideUrl}" target="_blank" rel="noopener">${t('Module guide','模块说明')} ↗</a></p></div>`;
 const topicUrl=n=>'https://github.com/withmarbleapp/os-taxonomy/blob/main/data/topics.json#L'+n.sourceLine;
 const inSubject=()=>data.topics.filter(n=>n.subject===subject);
-const practiceTerms=new Map(grammarGames.map(g=>[g.node,[g.zh,g.en,g.keywords].join(' ')]));
+const practiceTerms=new Map(grammarNames.map(g=>[g.node,[g.zh,g.en,g.keywords].join(' ')]));
 const searchBox=$('#search'),resultPanel=$('#searchResults');
 const pageSize=6;
 let resultPage=0,composing=false;
@@ -132,7 +117,7 @@ function renderSearchResults(nodes){
  }
  const first=resultPage*pageSize,last=Math.min(first+pageSize,nodes.length);
  const list=nodes.slice(first,last).map(n=>{
-  const game=grammarGames.find(g=>g.node===n.id);
+  const game=grammarNames.find(g=>g.node===n.id);
   const label=game?t(game.en,game.zh):domainLabel(n.domain);
   const age=`${n.ageRangeStart}–${n.ageRangeEnd} ${t('years','岁')}`;
   const translated=lang==='zh'?n.name:data.zh[n.id].name;
@@ -168,8 +153,7 @@ function render(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';documen
  const practice=$('#grammarPractice');
  practice.hidden=subject!=='English';
  practice.innerHTML=practice.hidden?'':`<nav class="practice-links" aria-label="${t('Grammar and punctuation','语法与标点')}">
-  <a href="grammar-practice.html?lang=${lang}#library">${t('Practice','分级练习')} <b>75</b> <span aria-hidden="true">→</span></a>
-  <a href="grammar-practice.html?lang=${lang}#games">${t('Games','互动游戏')} <b>${grammarGames.length}</b> <span aria-hidden="true">→</span></a>
+  <a href="grammar-practice.html?lang=${lang}">${t('Grammar Quest','小兔语法闯关')} <span aria-hidden="true">→</span></a>
  </nav>`;
  $('#provenance').textContent=t('Original data: Marble Skill Taxonomy v1. Layout, Chinese titles and concise guides adapted for Second Path. Chinese adaptations: CC BY-SA 4.0. Third-party curriculum standard text is not included.','基于 Marble Skill Taxonomy v1。地图布局、中文标题与简述由第二路径改编；中文改编内容采用 CC BY-SA 4.0。未转载第三方课程标准原文。');
  $('#mapHint').textContent=t('Select a topic to show its direct connections.','点击知识点，显示它的直接关联。');$('#hardLabel').textContent=t('Required','必要基础');$('#softLabel').textContent=t('Helpful','辅助基础');$('#mapViewport').setAttribute('aria-label',t('Skill map. Scroll vertically and horizontally.','知识地图，可上下和左右滚动。'));
@@ -260,7 +244,7 @@ function renderDetail(){const el=$('#topicDetail');
  }).join('')}</ul>`:`<p class="muted">${t('No direct relationship is listed in the source.','原始数据中未列出直接关系。')}</p>`;
  const original=`<p lang="en">${esc(n.description)}</p>${n.evidence?.length?`<h3>${t('What this can look like','观察提示（英文原文）')}</h3><ul lang="en">${n.evidence.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}${n.assessmentPrompt?`<p lang="en" class="question">${esc(n.assessmentPrompt.replaceAll('{{name}}','your child'))}</p>`:''}`;
  const content=lang==='zh'?`<div class="chinese-guide"><h3>学习内容 · 中文简述</h3><p>${esc(data.zh[n.id].summary)}</p></div><details class="original-topic"><summary>查看完整说明与观察提示（英文原文）</summary><h3 lang="en">${esc(n.name)}</h3>${original}</details>`:original;
- el.innerHTML=`<div class="topic-meta">${esc(domainLabel(n.domain))} · ${n.ageRangeStart}–${n.ageRangeEnd} ${t('years','岁')}</div><h2 tabindex="-1">${esc(topicLabel(n))}</h2><a class="source-link" href="${topicUrl(n)}" target="_blank" rel="noopener">${t('Original topic','原始知识点')} ↗</a>${practiceLinks(n)}${n.id==='mt_u7Jxjjatkh'?grammarResource():grammarModules[n.id]?grammarAdventureResource(n):''}${content}<h3>${t('Foundations to build on','先有这些基础')} · ${relation.before.length}</h3>${group(relation.before,true)}<h3>${t('What this can lead to','接下来可以发展')} · ${relation.after.length}</h3>${group(relation.after,false)}`;
+ el.innerHTML=`<div class="topic-meta">${esc(domainLabel(n.domain))} · ${n.ageRangeStart}–${n.ageRangeEnd} ${t('years','岁')}</div><h2 tabindex="-1">${esc(topicLabel(n))}</h2><a class="source-link" href="${topicUrl(n)}" target="_blank" rel="noopener">${t('Original topic','原始知识点')} ↗</a>${practiceLinks(n)}${content}<h3>${t('Foundations to build on','先有这些基础')} · ${relation.before.length}</h3>${group(relation.before,true)}<h3>${t('What this can lead to','接下来可以发展')} · ${relation.after.length}</h3>${group(relation.after,false)}`;
  el.scrollTop=0;
  if(query){
   el.innerHTML=`<button type="button" data-back-results>← ${t('Back to search results','返回搜索结果')}</button>`+el.innerHTML;

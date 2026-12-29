@@ -449,7 +449,7 @@ const topics = [
             why: ["We finished the puzzle stands alone. In this pattern, although introduces the first clause and the main clause needs no but.", "we finished the puzzle 能独立成句。前面有了 although，这种写法的主句就直接接上，不再加 but。"]
           },
           {
-            example: ["What the dog found.", "[What the dog found] was a glove]."],
+            example: ["What the dog found.", "What the dog found [was a glove]."],
             note: ["The whole what-clause names a thing. Was a glove tells us what that thing was.", "What the dog found 整体表示「狗找到的东西」，作主语。was a glove 才把话说完。"],
             ask: ["Use the whole opening as the subject. Which sentence says what surprised the team?", "把开头这一整段作主语。哪一句完整地说出了什么让团队吃惊？"],
             text: "What the robot did next …",

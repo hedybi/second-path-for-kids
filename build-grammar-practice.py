@@ -29,8 +29,28 @@ def build_catalog():
     return json.dumps(catalog, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
+def build_demos():
+    """Reuse the sentence experiments, leaving the separate legacy quiz banks out."""
+    materials = root / "skills/grammar-adventures/lessons.json"
+    modules = json.loads(materials.read_text(encoding="utf-8"))
+    demos = {m["node"]: [
+        [[v["sentence"], v["zh"]] for v in lesson["variants"]]
+        for lesson in m["lessons"]
+    ] for m in modules}
+    # The eighth game has an independent renderer. Reuse its subject swaps as data.
+    demos["mt_u7Jxjjatkh"] = [
+        [["She eats apples.", "她吃苹果。"], ["They eat apples.", "他们吃苹果。"]],
+        [["Tom plays outside.", "汤姆在外面玩。"], ["Tom and Lily play outside.", "汤姆和莉莉在外面玩。"]],
+        [["She plays every day.", "她每天玩。"], ["Does she play every day?", "她每天都玩吗？"],
+         ["She doesn’t play every day.", "她并非每天都玩。"]],
+        [["I am happy.", "我很开心。"], ["She is happy.", "她很开心。"], ["They are happy.", "他们很开心。"]]
+    ]
+    return json.dumps(demos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
 html = (source / "page.html").read_text(encoding="utf-8")
 html = html.replace("/* CATALOG */", build_catalog())
+html = html.replace("/* DEMOS */", build_demos())
 parts = {
     "STYLES": source / "style.css",
     "ENGINE": root / "skills/grammar-adventures/engine.js",

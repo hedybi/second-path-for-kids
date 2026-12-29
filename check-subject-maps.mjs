@@ -228,52 +228,35 @@ assert.equal(get('#pageTitle').textContent,'Explore the subject maps');
 assert(get('#topicDetail').innerHTML.includes('What this can look like'));
 assert(!get('#topicDetail').innerHTML.includes('class="original-topic"'));
 assert(vm.runInContext('visible().length',sandbox)>0,'Chinese searches work in English mode');
-// All eight game entries must be distinct and open the matching topic.
+// Every grammar node leads to the same playable page, including legacy aliases.
 vm.runInContext("chooseSubject('English')",sandbox);
-const games=vm.runInContext('grammarGames',sandbox);
-const gameUrls=Array.from(games,g=>g.url);
-assert.equal(gameUrls.length,8);assert.equal(new Set(gameUrls).size,8);
 const catalog=JSON.parse(fs.readFileSync('grammar-practice/catalog.json','utf8'));
-const practicePage=fs.readFileSync('grammar-practice.html','utf8');
-const gameDirectory=vm.runInNewContext(fs.readFileSync('grammar-practice/bank.js','utf8')+'\n'+
- fs.readFileSync('grammar-practice/library.js','utf8')+'\ngames.map(g=>g.url)',{
-  document:{getElementById:()=>({textContent:practicePage.match(/<script id="catalog" type="application\/json">(.+?)<\/script>/s)[1]})}
- });
-assert.deepEqual(Array.from(gameDirectory).sort(),gameUrls.slice().sort());
 assert.equal(catalog.length,75);
-for(const game of games){
- vm.runInContext(`selected=${JSON.stringify(game.node)};renderDetail()`,sandbox);
- assert(get('#topicDetail').innerHTML.includes(`href="${game.url}"`),`Wrong game for ${game.node}`);
-}
 for(const lang of langs){
  lang.listeners.click();
  const practice=get('#grammarPractice');
  assert.equal(practice.hidden,false);
- const routes=['yes-no','wh-questions','complete-sentences','end-punctuation'];
- const links=routes.map(id=>'grammar-practice.html?lang='+lang.dataset.lang+'#'+id);
- const base='grammar-practice.html?lang='+lang.dataset.lang+'#';
- assert.deepEqual([...practice.innerHTML.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[base+'library',base+'games']);
+ const base='grammar-practice.html?lang='+lang.dataset.lang;
+ assert.deepEqual([...practice.innerHTML.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[base]);
  for (const {node,practice:route} of catalog) {
    vm.runInContext(`selected=${JSON.stringify(node)};renderDetail()`,sandbox);
-   assert(get('#topicDetail').innerHTML.includes(`href="${base}${route||node}"`),node);
+   const detail=get('#topicDetail').innerHTML;
+   const destination=node==='mt_ay0qkGj0jg'?node+'/easy':route||node;
+   assert(detail.includes(`href="${base}#${destination}"`),node);
+   if(node==='mt_N8CpN1EJrP') assert(detail.includes(base+'#end-punctuation'));
+   assert(!detail.includes('skills/grammar-adventures/') && !detail.includes('skills/subject-verb-agreement/'));
  }
- for(const [module,ids,terms] of [
-  ['question-words',['mt_6lHBTwQPrS','mt_f8n4txtLej'],['一般疑问句','特殊疑问句','yes/no questions','wh-questions']],
-  ['sentence-punctuation',['mt_N8CpN1EJrP','mt_TfOiog-ALs','mt_QEr24lqzvH','mt_u1-UfD0rTH','mt_7oZ2YenzhX'],['什么是句子','完整句子','标点符号','sentence fragments']]
+ for (const [id,terms] of [
+  ['mt_6lHBTwQPrS',['一般疑问句','特殊疑问句','yes/no questions','wh-questions']],
+  ['mt_N8CpN1EJrP',['什么是句子','完整句子','标点符号','sentence fragments']],
+  ['mt_ay0qkGj0jg',['be 动词','be动词','am is are']]
  ]){
-  const url='https://hedybi.github.io/second-path-for-kids/skills/grammar-adventures/'+module+'.html';
-  assert(gameUrls.includes(url));
-  for(const id of ids){
-   assert.equal(byId.get(id).subject,'English');
-   vm.runInContext(`selected=${JSON.stringify(id)};renderDetail()`,sandbox);
-   assert(get('#topicDetail').innerHTML.includes(`href="${url}"`),id);
-   const expected=module==='question-words'?links.slice(0,2):links.slice(2);
-   for(const link of expected)assert(get('#topicDetail').innerHTML.includes(`href="${link}"`),id);
-  }
   for(const term of terms){
    get('#search').listeners.input({target:{value:term}});
-   assert(vm.runInContext('visible().map(t=>t.id)',sandbox).includes(ids[0]),term);
-   assert(get('#topicDetail').innerHTML.includes(`href="${url}"`),term);
+   assert(vm.runInContext('visible().map(t=>t.id)',sandbox).includes(id),term);
+   vm.runInContext(`selected=${JSON.stringify(id)};renderDetail()`,sandbox);
+   if(id==='mt_6lHBTwQPrS')assert(get('#topicDetail').innerHTML.includes(base+'#yes-no'));
+   assert(get('#topicDetail').innerHTML.includes(base+'#'));
   }
  }
  get('#reset').click();
@@ -313,7 +296,7 @@ tabs[0].click();
 assert.equal(get('#bnuComparisonPanel').hidden,true);assert.equal(get('#subjectPanel').hidden,false);
 assert.equal((get('#mapCanvas').innerHTML.match(/class="topic-node"/g)||[]).length,503);
 console.log('PASS: BNU comparison is a separate top-level tab with both textbook → Marble and Marble → textbook tables, six book filters, bilingual text and explicit non-coverage caveats.');
-console.log('PASS: 75 practice links, compact directory and eight grammar games in both languages, matching topic-detail links, hidden on mathematics.');
+console.log('PASS: 75 topic links and one unified grammar quest in both languages, matching topic-detail links, hidden on mathematics.');
 console.log('PASS: 503 mathematics topics, 286 English topics, 856 Chinese titles and guides, 21 translated domains, 1,639 unique direct relationships with valid endpoints, DAG, full layout coverage, two subject tabs, two Shanghai tabs, one BNU comparison tab and standalone script syntax.');
 console.log('PASS: rendered Chinese labels and guides for every map topic; English references collapsed; bilingual search, tabs, reset, language switching and preference saving. Browser layout not tested.');
 

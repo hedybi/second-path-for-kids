@@ -23,7 +23,7 @@ function newRound(cards, lastCard) {
   return {
     order, options: cards.map(card => shuffledIndices(card.choices.length)),
     records: cards.map(() => GrammarEngine.fresh()),
-    index: 0, example: 0, view: "examples"
+    index: 0, example: order[0], view: "practice"
   };
 }
 
@@ -52,9 +52,10 @@ function restoreRound(saved, cards) {
   // Never skip an unanswered card if a stored round is incomplete or damaged.
   const gap = saved.order.findIndex(i => !records[i].solved);
   const index = gap < 0 ? saved.index : Math.min(saved.index, gap);
-  let view = saved.view;
-  if (view !== "examples") view = index === size ? "summary" : "practice";
-  return { order: saved.order, options: saved.options, records, index, example: saved.example, view };
+  // Older rounds stored a separate example screen. Always pair it with the active card.
+  const view = index === size ? "summary" : "practice";
+  return { order: saved.order, options: saved.options, records, index,
+    example: saved.order[Math.min(index, size - 1)], view };
 }
 
 function score(round) {
@@ -68,4 +69,5 @@ function advance(round) {
   if (round.view !== "practice" || !current?.solved) return;
   round.index++;
   if (round.index === round.order.length) round.view = "summary";
+  else round.example = round.order[round.index];
 }

@@ -19,13 +19,14 @@ if (fs.existsSync("subject-maps/source.json")) {
 assert(!/<script[^>]+src=|<link[^>]+rel="stylesheet"/.test(html));
 new vm.Script(scripts.map(read).join("\n"));
 const embedded = html.match(/<script id="catalog" type="application\/json">(.+?)<\/script>/s)[1];
+const demosJSON = html.match(/<script id="demos" type="application\/json">(.+?)<\/script>/s)[1];
 const maps = fs.existsSync("subject-maps/source.json") ? "subject-maps/" : "";
 const nodes = JSON.parse(read(maps + "source.json")).topics.filter(
   n => n.subject === "English" && n.domain === "Grammar & Punctuation");
-const { topics, levels, newRound, restoreRound, score, advance, GrammarEngine, games, groups, findTopics } = vm.runInNewContext(
+const { topics, levels, newRound, restoreRound, score, advance, GrammarEngine, demos, demoFor, pickStarter, groups, findTopics } = vm.runInNewContext(
   scripts.slice(0, 4).map(read).join("\n") +
-  "\n({topics,levels,newRound,restoreRound,score,advance,GrammarEngine,games,groups,findTopics})",
-  {document:{getElementById: () => ({textContent:embedded})}}
+  "\n({topics,levels,newRound,restoreRound,score,advance,GrammarEngine,demos,demoFor,pickStarter,groups,findTopics})",
+  {document:{getElementById: id => ({textContent:id==="demos" ? demosJSON : embedded})}}
 );
 const bilingual = pair => {
   assert.equal(pair.length, 2);
@@ -39,15 +40,37 @@ assert.equal(topics.length, 76);
 assert.equal(new Set(topics.map(t => t.id)).size, topics.length);
 assert.deepEqual(Array.from(topics.filter(t => !t.bonus), t => t.node).sort(), nodes.map(n=>n.id).sort());
 assert.equal(Object.keys(groups).length, 8);
-assert.equal(games.length, 8);
-assert.equal(new Set(games.map(g => g.url)).size, 8);
-for (const game of games) {
-  const local = game.url.split("second-path-for-kids/")[1];
-  if (local === "skills/subject-verb-agreement/game.html") {
-    assert(read("subject-maps.html").includes(game.url));
-  } else {
-    assert(fs.existsSync(local), local);
+assert.equal(Object.keys(demos).length, 8);
+for (const node of Object.keys(demos)) {
+  const item = topics.find(t=>t.node===node);
+  assert(item);
+  for(let tier=0;tier<3;tier++) {
+    item.levels[tier].cards.forEach((card,i)=>{
+      const variants = demoFor(item, tier, i);
+      assert(variants.length >= 2);
+      variants.forEach(bilingual);
+      if (item.id === "wh-questions" && tier === 0) {
+        const word = card.example[0].match(/^\[([^\]]+)\]/)[1];
+        assert(variants.every(([sentence]) => sentence.startsWith(word + " ")));
+      }
+    });
   }
+}
+assert(!/id="(arcade|to-games)"|class="switcher"/.test(html));
+assert.equal(findTopics("terms","be 动词")[0].id,"mt_ay0qkGj0jg");
+const yesNo = topics.find(t => t.id === "yes-no");
+for (let tier = 0; tier < 3; tier++) {
+  yesNo.levels[tier].cards.forEach((_,i) => {
+    const variants = demoFor(yesNo,tier,i);
+    variants.forEach(bilingual);
+    assert(variants.every(([question]) => /^(Is|Are|Can|Does|Did) .+\?$/.test(question)));
+  });
+}
+assert.notEqual(pickStarter("yes-no", id=>id!=="yes-no"), "yes-no");
+for (let i = 0; i < 100; i++) {
+  const chosen = pickStarter("yes-no", id=>id==="complete-sentences");
+  assert(!["yes-no","complete-sentences"].includes(chosen));
+  assert(topics.some(t=>t.id===chosen));
 }
 for (const item of topics) {
   assert(groups[item.group]);
@@ -100,9 +123,10 @@ for (const [index, topic] of topics.entries()) {
       let round = newRound(cards, last);
       assert.notEqual(round.order[0], last);
       assert.equal(new Set(round.order).size, 5);
-      round.view = "practice";
+      assert.equal(round.view, "practice");
       for (let i = 0; i < cards.length; i++) {
         const id = round.order[i];
+        assert.equal(round.example,id);
         const [answer, wrong] = cards[id].choices;
         advance(round);
         assert.equal(round.index, i);
@@ -129,12 +153,17 @@ for (const [index, topic] of topics.entries()) {
       restored.records[round.order[1]] = GrammarEngine.fresh();
       assert.equal(restoreRound(restored, cards).index, 1);
       assert.equal(restoreRound({ ...round, order: [0,0,1,2,3] }, cards).index, 0);
-      assert.equal(restoreRound(null, cards).view, "examples");
+      const fresh = restoreRound(null, cards);
+      assert.equal(fresh.view, "practice");
+      assert.equal(fresh.example, fresh.order[0]);
+      const migrated = restoreRound({...fresh,view:"examples",example:0}, cards);
+      assert.equal(migrated.view,"practice");
+      assert.equal(migrated.example, migrated.order[0]);
     }
   }
 }
 assert.equal(examples.size, 1140);
 assert.equal(questions.size, 1140);
 assert.equal(advanced, 380);
-console.log("PASS: 75 mapped topics + 1 extra, 8 games, 3 levels, 1,140 worked examples and 1,140 questions. All 380 hard pairs include clause cues.");
+console.log("PASS: 75 mapped topics + 1 extra, 8 integrated demos, 3 levels, 1,140 worked examples and 1,140 questions. All 380 hard pairs include clause cues.");
 console.log("PASS: shuffle boundaries, retries, hints, 4/5 threshold, review, resuming, invalid records and standalone files.");

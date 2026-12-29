@@ -71,7 +71,7 @@ button:enabled:active { transform: translateY(1px) }
 }
 .wrap { width: min(1100px, 100% - 56px); margin-inline: auto }
 header { background: var(--paper); border-bottom: 1px solid var(--border) }
-.bar,.settings,.settings div,.brand,.banner,.row,footer,.actions,.label,.track,.counters,.choice,.feedback-title {
+.bar,.settings,.settings div,.brand,.banner,.row,footer,.actions,.label,.choice,.feedback-title {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -101,33 +101,6 @@ header { background: var(--paper); border-bottom: 1px solid var(--border) }
 #mobile-back { display: none }
 h1 { font-size: clamp(30px,3.6vw,40px); letter-spacing: -.035em; line-height: 1.15; font-weight: 820 }
 #intro { margin-top: 8px; font-size: 16px; color: var(--secondary); font-weight: 550 }
-/* A sheet of lined paper and a pencil, drawn with CSS so the page works offline. */
-.art { width: 230px; height: 84px; flex: none; position: relative; margin-right: 25px }
-.art * { position: absolute }
-.paper {
-  top: 4px; left: 52px; width: 112px; height: 124px; background: #fffdf6;
-  border: 2px solid #245341; border-radius: 10px; box-shadow: -7px 5px 0 #67c4a2,-9px 7px 0 #245341;
-  transform: rotate(-11deg);
-}
-.paper i { left: 19px; top: 46px; height: 3px; width: 71px; background: #b3d6ce; border-radius: 3px }
-.paper i:nth-child(2) { top: 62px }
-.paper i:nth-child(3) { top: 78px; width: 39px }
-.paper::before, .paper::after {
-  content: ""; position: absolute; background: #35846c; width: 6px; height: 20px;
-  border: 2px solid #245341; border-radius: 8px; left: 18px; top: -11px;
-}
-.paper::after { left: auto; right: 18px }
-.pencil {
-  top: 28px; left: 109px; width: 136px; height: 24px; border-radius: 3px 10px 10px 3px;
-  background: linear-gradient(#ffe692 29%,#ffc445 30% 72%,#ff9d35 72%);
-  border: 2px solid #245341; transform: rotate(-48deg);
-}
-.pencil i { height: 100%; width: 25px; right: 0; background: #ff8ca7; border-left: 5px solid #245341; border-radius: 0 8px 8px 0 }
-.pencil b { left: -26px; top: -2px; width: 26px; height: 24px; background: #245341; clip-path: polygon(0 50%,100% 0,100% 100%) }
-.pencil b::after { content: ""; position: absolute; inset: 3px 0 3px 5px; background: #ffe3af; clip-path: polygon(30% 35%,100% 0,100% 100%,30% 65%) }
-.burst { width: 28px; height: 32px; background: #ed789d; clip-path: polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%) }
-.burst:nth-child(2) { right: -15px; bottom: 0; background: #976edd; transform: rotate(9deg) }
-.burst:nth-child(3) { left: -17px; bottom: 10px; background: #e8a21f; width: 17px; height: 24px }
 .layout { display: grid; grid-template-columns: 288px minmax(0,1fr); gap: 28px; align-items: start }
 aside { padding-top: 6px }
 aside h2 { font-size: 15px; margin: 0 0 10px; color: var(--secondary) }
@@ -145,27 +118,15 @@ aside h2 { font-size: 15px; margin: 0 0 10px; color: var(--secondary) }
 .row { flex-wrap: wrap }
 #topic-name { font-size: clamp(23px,2.4vw,30px); line-height: 1.25; letter-spacing: -.025em }
 .label { font-size: 14px; color: var(--green); font-weight: 680; border-radius: 12px; padding: 6px 11px; background: var(--mint) }
-.goal { font-size: 16px; color: var(--secondary); margin: 10px 0 22px }
 .example {
   background: var(--quiet); border-radius: 18px; padding: 24px; margin-top: 16px;
   position: relative; overflow-wrap: anywhere;
 }
-.example p { color: var(--secondary); font-size: 19px; font-weight: 550 }
-.example strong { display: block; color: var(--ink); font-size: clamp(22px,2.4vw,29px); line-height: 1.4; margin-top: 10px; letter-spacing: -.01em }
 .example mark { color: var(--green); background: var(--mint); box-shadow: 0 0 0 2px var(--mint); border-radius: 5px; font-weight: 800 }
-.example p mark { color: var(--ocean); background: var(--blue); box-shadow: 0 0 0 2px var(--blue) }
-.note { margin-top: 18px; line-height: 1.7; font-size: 17px }
-.counters { margin-top: 18px; justify-content: center; gap: 4px }
-.counters button { background: transparent; border-radius: 50%; padding: 0; min-width: 38px; min-height: 38px; color: var(--secondary); font-size: 14px }
-.counters button[aria-pressed=true] { color: var(--on-action); background: var(--green); border-color: var(--green) }
 .actions { flex-wrap: wrap; margin-top: 24px }
 .actions button { min-height: 50px; padding-inline: 20px; color: var(--green) }
 .actions .primary { margin-left: auto; color: var(--on-action) }
 .primary:disabled { background: var(--quiet); color: var(--secondary); border-color: var(--border) }
-.track { margin: 16px 0; gap: 6px }
-.track span { flex: 1; height: 7px; background: var(--quiet); border-radius: 6px }
-.track .done { background: var(--green) }
-.track .current { background: var(--ocean) }
 .instruction { font-size: 14px; color: var(--secondary); margin-bottom: 18px }
 .task { font-size: 18px; font-weight: 650 }
 .stem { font-size: clamp(20px,2vw,24px); line-height: 1.45; margin: 12px 0 17px; font-weight: 700 }
@@ -196,7 +157,6 @@ footer { flex-wrap: wrap; color: var(--secondary); margin-block: 32px; padding-t
   #levels button { font-size: 14px }
   #levels small { font-size: 12px; letter-spacing: -.25px }
   #levels small:lang(en) { font-size: 11px }
-  .art { transform: scale(.8); margin-right: 0 }
   .banner { padding: 18px 24px }
   .wrap { width: calc(100% - 36px) }
 }
@@ -216,15 +176,12 @@ footer { flex-wrap: wrap; color: var(--secondary); margin-block: 32px; padding-t
   .brand svg { width: 33px }
   .bar { min-height: 58px; padding-block: 7px }
   .banner { min-height: 86px; margin: 14px 0; padding: 15px 16px }
-  .art { width: 135px; transform: scale(.59); transform-origin: 0 50%; margin: -8px 5px -15px 0 }
   .burst:nth-child(2) { display: none }
   h1 { font-size: 25px }
   #intro { font-size: 14px; margin-top: 5px }
   #activity { padding: 18px; border-radius: 19px }
-  .goal { font-size: 15px; margin: 8px 0 14px }
   .example { padding: 17px; margin-top: 12px; border-radius: 14px }
-  .example p { font-size: 17px }
-  .note,.choice,.task { font-size: 16px }
+  .choice,.task { font-size: 16px }
   .actions { margin-top: 16px }
   .actions button { font-size: 15px; padding-inline: 13px }
   .actions .primary { flex-grow: 1 }
@@ -238,15 +195,13 @@ footer { flex-wrap: wrap; color: var(--secondary); margin-block: 32px; padding-t
   .brand { font-size: 12px; line-height: 1.15; max-width: 134px }
   .brand small { display: none }
   #mobile-back { display: inline-block; font-size: 12px; margin-bottom: 4px }
-  .art { position: absolute; right: 12px; top: -2px; width: 89px; transform: scale(.385) }
   .banner { padding: 12px 14px }
   h1 { font-size: 23px }
-  .banner > div:first-child { width: calc(100% - 92px) }
+
   #intro { font-size: 13px; line-height: 1.4 }
   #topic-name { font-size: 21px }
   #activity { padding: 15px }
   .choice b { width: 25px; height: 25px }
-  .counters { margin-top: 14px }
   .assist { flex-grow: 1 }
   .assist button { flex-grow: 1 }
   .actions > button { flex: 1 1 auto }
@@ -258,8 +213,7 @@ footer { flex-wrap: wrap; color: var(--secondary); margin-block: 32px; padding-t
   .brand svg { width: 29px }
   .brand { max-width: 113px }
   .bar { gap: 4px }
-  .art { display: none }
-  .banner > div:first-child { width: 100% }
+
   .settings button { min-width: 34px; padding-inline: 7px }
   #activity { padding: 13px }
   .marks b { display: none }
@@ -267,16 +221,9 @@ footer { flex-wrap: wrap; color: var(--secondary); margin-block: 32px; padding-t
   .actions button { padding-inline: 10px }
 }
 
-/* Only the selected theme, games, or one activity is on screen. */
+/* A single quest or the topic picker. */
 [hidden] { display: none !important }
-.switcher, #find, .tile-top, #groups button { display: flex; align-items: center; gap: 10px }
-.switcher { margin-bottom: 22px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 0 16px }
-.switcher a { padding: 9px 8px 12px; text-decoration: none; font-weight: 700; color: var(--secondary); border-bottom: 3px solid transparent }
-.switcher a[aria-current] { border-color: var(--green); color: var(--green) }
-.switcher a:hover { color: var(--green); text-decoration: underline }
-.switcher b { font-size: 13px; margin-left: 5px; padding: 2px 8px; background: var(--quiet); border-radius: 7px }
-.switcher [aria-current] b { background: var(--mint) }
-.switcher #resume { margin-left: auto; color: var(--green); font-size: 14px; overflow-wrap: anywhere }
+#find, .tile-top, #groups button { display: flex; align-items: center; gap: 10px }
 #directory { display: grid; grid-template-columns: 246px minmax(0,1fr); gap: 30px }
 #groups { display: grid; gap: 6px; position: relative }
 .swipe { display: none }
@@ -313,16 +260,9 @@ footer { flex-wrap: wrap; color: var(--secondary); margin-block: 32px; padding-t
 .tile-top span { color: var(--green); font-size: 20px; line-height: 1 }
 .tile strong { line-height: 1.35; font-size: 17px }
 .tile small { color: var(--secondary); font-size: 14px; line-height: 1.45 }
-#arcade { grid-template-columns: repeat(4,minmax(0,1fr)) }
-#arcade .tile { padding: 20px; background: linear-gradient(150deg, var(--fill), var(--paper) 58%) }
-#arcade .tile i { border: 2px solid var(--tint); font-size: 19px; border-radius: 14px; height: 46px; min-width: 46px; transform: rotate(-5deg) }
-#arcade strong { margin-top: 8px; font-size: 19px }
-#arcade b { margin-top: auto; padding-top: 14px; color: var(--green); font-size: 15px }
-#more-topics { display: inline-block; margin-top: 18px; font-weight: 650; font-size: 14px }
 @media (max-width:1000px) {
   #directory { grid-template-columns: 218px minmax(0,1fr); gap: 18px }
   .tiles { grid-template-columns: repeat(2,minmax(0,1fr)) }
-  #arcade { grid-template-columns: repeat(3,minmax(0,1fr)) }
 }
 @media (max-width:730px) {
   #directory { grid-template-columns: minmax(0,1fr); gap: 12px }
@@ -334,22 +274,102 @@ footer { flex-wrap: wrap; color: var(--secondary); margin-block: 32px; padding-t
   #find { gap: 6px }
   #find button { padding-inline: 11px; font-size: 14px }
   #matches { margin: 14px 0 10px; font-size: 16px }
-  .switcher { margin-bottom: 9px; gap: 0 7px }
-  .switcher a { font-size: 15px; padding: 7px 5px 9px }
-  .switcher #resume { font-size: 13px; margin-left: 0 }
-  .switcher b { margin-left: 2px; font-size: 12px; padding-inline: 6px }
-  #arcade { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .tiles { gap: 10px }
-  .tile, #arcade .tile { padding: 13px; border-radius: 15px; gap: 7px }
-  .tile strong, #arcade strong { font-size: 16px }
+  .tile { padding: 13px; border-radius: 15px; gap: 7px }
+  .tile strong { font-size: 16px }
   .tile-top b { font-size: 11px; padding-inline: 6px }
   .tile small { font-size: 13px }
-  #more-topics { display: none }
   #topic-name { overflow-wrap: anywhere }
 }
 @media (max-width:390px) {
-  .tile, #arcade .tile { padding: 11px }
-  #arcade .tile-top { flex-wrap: wrap; font-size: 12px }
+  .tile { padding: 11px }
   .tile-top { gap: 5px }
-  .switcher a { font-size: 14px }
 }
+
+/* One example and its own puzzle share a single stage. */
+.banner { margin: 18px 0 10px; min-height: 112px; padding: 18px 28px }
+.banner > div { position: relative; width: calc(100% - 225px); z-index: 1 }
+.bunny { width: 240px; position: absolute; bottom: 0; right: 24px }
+.quest-tools, .step, .be-row, #trail > span, .stars { display: flex; align-items: center; gap: 10px }
+.quest-tools { margin: 0 0 16px; flex-wrap: wrap; gap: 6px 10px; scroll-margin-top: 10px }
+.quest-tools button { color: var(--green); padding: 8px 15px; min-height: 41px; font-size: 15px }
+.quest-tools #shuffle { color: var(--plum); background: var(--purple); border-color: transparent }
+#resume { margin-left: auto; font-size: 14px; font-weight: 650; overflow-wrap: anywhere }
+#activity { padding: clamp(20px,2vw,27px); box-shadow: var(--shadow) }
+#topic-name { font-size: clamp(20px,2.1vw,26px) }
+#trail { background: var(--paper); border: 1px solid var(--border); margin-top: 22px; padding: 18px; border-radius: 19px }
+#trail > span { color: var(--secondary); font-size: 15px; font-weight: 650; justify-content: space-between }
+#trail b { color: var(--rust) }
+.stars { margin-top: 14px; justify-content: space-between; gap: 3px }
+.stars i { color: var(--border); font: 32px/1 system-ui; font-style: normal }
+.stars .lit { color: #ffba20; text-shadow: 0 2px 0 #aa6015 }
+.example { margin-top: 14px; padding: 16px 20px; background: var(--quiet); border-radius: 16px }
+.step { color: var(--green); font-size: 14px; font-weight: 750; justify-content: space-between }
+.swap { color: var(--green); border: 1px solid var(--border); padding: 4px 10px; min-height: 34px; font-size: 13px; border-radius: 10px }
+.example strong { display: block; margin: 6px 0; font-size: clamp(20px,2.1vw,26px); line-height: 1.4 }
+.turn { color: var(--secondary); padding: 0 4px }
+.note, .example small { color: var(--secondary); font-size: 15px }
+.be-row { margin: 9px 0; flex-wrap: wrap; gap: 7px }
+.be-row span { font-size: 14px; font-weight: 600; padding: 4px 8px; color: var(--berry); background: var(--pink); border-radius: 8px }
+.be-row span:nth-child(2) { background: var(--blue); color: var(--ocean) }
+.be-row span:nth-child(3) { background: var(--purple); color: var(--plum) }
+.experiment { padding-top: 10px; color: var(--secondary); font-size: 15px }
+.experiment b { color: var(--plum); margin-right: 10px; font-size: 18px }
+.task { margin-top: 18px; color: var(--secondary); font-size: 16px; font-weight: 550 }
+.task b { color: var(--plum); padding-right: 5px }
+.stem { margin: 7px 0 13px; font-size: clamp(21px,2.2vw,27px) }
+.choices.short { grid-template-columns: repeat(3,minmax(0,1fr)) }
+.choices.short .choice { font-size: 19px; min-height: 55px; padding: 10px; justify-content: center }
+.choice { overflow-wrap: anywhere }
+.instruction { margin: 11px 0 0; font-size: 14px }
+.actions { margin-top: 15px }
+.actions button { min-height: 45px }
+@media(prefers-reduced-motion:no-preference) {
+  .experiment, .feedback.good { animation: pop .24s ease-out }
+  @keyframes pop { from { transform: translateY(5px) } }
+}
+@media(max-width:730px) {
+  .banner { margin-top: 10px; min-height: 83px; padding: 14px 16px }
+  .bunny { width: 160px; right: 12px }
+  .banner > div { width: calc(100% - 151px) }
+  .layout aside { display: grid; gap: 7px; grid-template-columns: auto 1fr; align-items: center }
+  #level-heading, #age-note { margin: 0 }
+  #age-note { grid-column: 1 / -1 }
+  #levels { grid-row: 2; grid-column: 1 / -1 }
+  #trail { display: flex; gap: 8px; margin: 0; justify-content: flex-end; padding: 0; border: 0; background: transparent }
+  .stars { margin: 0 }
+  .stars i { font-size: 18px }
+  #trail > span { font-size: 12px; gap: 5px }
+  .quest-tools { margin-bottom: 10px }
+  .quest-tools button { font-size: 14px; padding: 6px 12px; min-height: 38px }
+  #resume { font-size: 13px; margin-left: 0 }
+  #activity { padding: 14px }
+  .example { padding: 12px 14px; margin-top: 10px }
+  .task { margin-top: 13px; font-size: 15px }
+  .note, .example small { font-size: 14px }
+  .actions button { padding-inline: 14px }
+  .choices.short { gap: 6px }
+  .choices.short .choice { gap: 4px; font-size: 16px; padding: 7px 3px; min-height: 49px }
+  .choices.short b { height: 20px; width: 20px; font-size: 12px; border-radius: 6px }
+  .be-row { gap: 4px }
+  .be-row span { font-size: 12px; padding-inline: 5px }
+}
+@media(max-width:480px) {
+  .banner { padding: 10px 12px; min-height: 80px }
+  .bunny { width: 121px; right: 1px }
+  .banner > div { width: calc(100% - 103px) }
+  #intro { font-size: 12px; margin-top: 4px }
+  #age-note { display: none }
+  .row { gap: 6px }
+  #topic-name { font-size: 18px }
+  .label { font-size: 12px; padding: 3px 7px }
+  .layout { gap: 10px }
+  .step, .swap { font-size: 13px }
+  .step { gap: 5px }
+  .example strong { font-size: 19px }
+  .choice { padding-block: 9px }
+  .instruction { font-size: 13px }
+  .actions { margin-top: 10px }
+  .choices.short b:not(.correct b, .wrong b) { display: none }
+}
+
