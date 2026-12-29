@@ -10,6 +10,8 @@ Second Path helps families observe how learning happens through everyday activit
 
 ## Start with one of the two main tools
 
+Use the top navigation to switch between **Learning to Learn** and **Maths & English**. The current tool is highlighted. The language buttons work on both pages and your choice carries over when you switch tools.
+
 | Tool | What it offers | Website entry | Local build |
 | --- | --- | --- | --- |
 | **Learning to Learn** | Family activity cases, one flexible observation template, individual reports and a cumulative learner summary | [Open Learning to Learn](https://hedybi.github.io/second-path-for-kids/) | `dist/index.html`; `dist/studio.html` contains the same version |
@@ -126,6 +128,7 @@ The two main tools and the Grammar Quest page each have an HTML entry point at t
 | --- | --- |
 | `README.md` | Project navigation, tool descriptions, source limitations and usage instructions |
 | `templates/studio.html` | Editable HTML template for Learning to Learn |
+| `templates/site-nav.css`, `templates/site-nav.js` | Shared navigation and language preference. Rebuild both main pages after changes. |
 | `dist/studio.js`, `dist/content.js`, `dist/reports.js`, `dist/learning-map.js`, `dist/studio.css`, `dist/data/` | Editable Learning to Learn code, styles and data; these currently live in `dist/`, so do not delete that entire directory as a build cache |
 | `subject-maps.html` | The public Maths & English map |
 | `page.html`, `style.css`, `app.js`, `source.json`, `zh.json` | Map template, presentation, topic data and translations |
@@ -153,7 +156,7 @@ node check-learning-map.mjs
 node check-reports.mjs
 ```
 
-Outputs: `dist/index.html`, `dist/studio.html` and `deliverables/一起长大.html`.
+The build writes `index.html`, `dist/index.html`, `dist/studio.html` and `deliverables/一起长大.html`. For offline navigation keep `index.html` and `subject-maps.html` together in the same folder.
 
 ### Maths & English maps
 

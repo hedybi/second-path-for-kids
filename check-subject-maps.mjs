@@ -58,6 +58,8 @@ assert(html.includes(fs.readFileSync(path.join(mapSource,'app.js'),'utf8')), 'Pu
 assert.equal((html.split('<script id="mapData"')[0].match(/role="tab"/g)||[]).length,5);
 assert.match(html,/<html[^>]+data-theme="light"/);
 assert.match(html,/<span>Second Path for Kids<small>Lianghuan Bi\(Hedy Bi\)<\/small>/);
+assert.match(html,/<a id="siteLearn" href="\.\/">Learning to Learn<\/a>/);
+assert.match(html,/<span id="siteMaps" aria-current="page">Maths &amp; English<\/span>/);
 const initTheme=html.match(/<script id="themeInit">([\s\S]*?)<\/script>/)[1];
 const themeKey='second-path-map-theme';
 assert.deepEqual([...html.matchAll(/<button [^>]*data-mode="([^"]+)"/g)].map(m=>m[1]),['light','dark']);
@@ -90,15 +92,19 @@ function get(selector){if(selector.startsWith('[data-topic='))return null;if(!el
 get('#mapData').textContent=JSON.stringify({...data,zh});
 get('#bnuData').textContent=JSON.stringify(bnu);
 get('#shanghaiData').textContent=JSON.stringify(comparison);
+get('#siteLearn').id='siteLearn';
+get('.site-links').querySelector=()=>get('#siteLearn');
 const storage=new Map();
 const htmlText=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sandbox=vm.createContext({
  document:{documentElement:{dataset:{theme:'light'}},querySelector:get,querySelectorAll:s=>s==='[data-mode]'?modes:s==='[data-subject]'?tabs:s==='[data-lang]'?langs:s==='[data-compare]'?compareTabs:s==='[data-bnu-compare]'?[bnuTab]:s==='.subject-tabs [role="tab"]'?[...tabs,...compareTabs,bnuTab]:[]},
- window:{matchMedia:()=>({matches:false})},
+ URL, URLSearchParams,
+ window:{matchMedia:()=>({matches:false}),location:new URL('https://example.org/second-path-for-kids/subject-maps.html')},
  localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
 });
 vm.runInContext(script,sandbox);
 assert.equal(get('#pageTitle').textContent,'Explore the subject maps');
+assert.equal(get('#siteLearn').textContent,'Learning to Learn');
 const checkMode=mode=>{
  assert.equal(sandbox.document.documentElement.dataset.theme,mode);
  assert.equal(get('meta[name="theme-color"]').content,mode==='light'?'#ffffff':'#090d0b');
@@ -109,6 +115,10 @@ assert.deepEqual(modes.map(b=>b.querySelector('span').textContent),['Light','Dar
 modes[1].click();checkMode('dark');assert.equal(storage.get(themeKey),'dark');
 langs[1].listeners.click();
 assert.equal(storage.get('second-path-map-language'),'zh');
+assert.equal(get('#siteLearn').textContent,'学会学习');
+assert.equal(get('#siteMaps').textContent,'数学与英语');
+assert.equal(get('#siteLearn').href,'./');
+assert.equal(get('.brand').href,get('#siteLearn').href);
 assert.equal(get('#pageTitle').textContent,'看看数学与英语都学些什么');
 assert.deepEqual(modes.map(b=>b.querySelector('span').textContent),['浅色','深色']);
 checkMode('dark');

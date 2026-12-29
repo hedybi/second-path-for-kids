@@ -29,7 +29,8 @@ for book in bnu['books']:
             assert item[0] and item[1]
             assert all(topic_subject.get(topic_id) == 'Mathematics' for topic_id in (item[2] if len(item) > 2 else []))
 html = (source / 'page.html').read_text()
-html = html.replace('/* MAP_STYLES */', (source / 'style.css').read_text() + '\n' + (source / 'shanghai.css').read_text() + '\n' + (source / 'audit.css').read_text())
+html = html.replace('/* MAP_STYLES */', '\n'.join(p.read_text() for p in (
+    source / 'style.css', source / 'shanghai.css', source / 'audit.css', root / 'templates/site-nav.css')))
 comparison = json.loads((source / 'shanghai.json').read_text())
 audit = json.loads((source / 'audit.json').read_text())
 comparison['sources'].update(audit.pop('sources'))
@@ -47,7 +48,9 @@ for row in audit['policies']:
 html = html.replace('/* SHANGHAI_DATA */', json.dumps(comparison, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'))
 html = html.replace('/* MAP_DATA */', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'))
 html = html.replace('/* BNU_DATA */', json.dumps(bnu, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'))
-html = html.replace('/* MAP_SCRIPT */', ((source / 'app.js').read_text() + '\n' + (source / 'shanghai.js').read_text() + '\n' + (source / 'audit.js').read_text()).replace('</script', '<\\/script'))
+script = '\n'.join(p.read_text() for p in (
+    root / 'templates/site-nav.js', source / 'app.js', source / 'shanghai.js', source / 'audit.js'))
+html = html.replace('/* MAP_SCRIPT */', script.replace('</script', '<\\/script'))
 outputs = [root / 'subject-maps.html']
 if source != root:
     outputs.extend([root / 'dist/subject-maps.html', root / 'deliverables/subject-maps.html'])

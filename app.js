@@ -2,8 +2,7 @@ const data=JSON.parse(document.querySelector('#mapData').textContent);
 const subjects=['Mathematics','English'];
 const all=new Map(data.topics.map(n=>[n.id,n]));
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let subject=window.location?.hash==='#english'?'English':'Mathematics',lang='en',domain='',query='',selected='',positions=new Map();
-try{if(localStorage.getItem('second-path-map-language')==='zh')lang='zh';}catch{}
+let subject=window.location?.hash==='#english'?'English':'Mathematics',lang=siteLanguage('en'),domain='',query='',selected='',positions=new Map();
 const t=(en,zh)=>lang==='en'?en:zh;
 const themeButtons=document.querySelectorAll('[data-mode]');
 function showTheme(mode){
@@ -132,6 +131,7 @@ function renderSearchResults(nodes){
 function links(id){return {before:data.dependencies.filter(e=>e.topicId===id),after:data.dependencies.filter(e=>e.prerequisiteId===id)};}
 function chooseSubject(s,term=''){subject=s;domain='';selected='';query=term;searchBox.value=term;resultPage=0;composing=false;render();if(!query)$('#mapViewport').scrollTo(0,0);}
 function render(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=t('Second Path · Maths & English','第二路径 · 数学与英语');
+ showSiteNav(lang);
  $('#pageTitle').textContent=t('Explore the subject maps','看看数学与英语都学些什么');$('#introText').textContent=t('Browse the original topics and see how they connect.','浏览知识点的中文导读，看看它们怎样相连。');
  $('.brand').setAttribute('aria-label',t('Second Path for Kids home','第二路径首页'));$('#topicDetail').setAttribute('aria-label',t('Topic details','知识点详情'));
  $('.themes').setAttribute('aria-label',t('Appearance','显示模式'));
@@ -253,7 +253,7 @@ function renderDetail(){const el=$('#topicDetail');
  el.querySelectorAll('[data-related]').forEach(b=>b.addEventListener('click',()=>selectTopic(b.dataset.related,true)));
 }
 document.querySelectorAll('[data-subject]').forEach(b=>{b.addEventListener('click',()=>chooseSubject(b.dataset.subject));b.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'Mathematics':e.key==='End'?'English':subject==='Mathematics'?'English':'Mathematics';chooseSubject(next);document.querySelector(`[data-subject="${next}"]`).focus();}});});
-document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('second-path-map-language',lang);}catch{}render();}));
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;rememberLanguage(lang);render();}));
 function updateSearch(value){
  const term=value.trim();
  if(query===term)return;

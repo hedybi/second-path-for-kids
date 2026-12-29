@@ -79,7 +79,10 @@ assert.equal(getFreeCase('zh').id,getFreeCase('en').id);
 assert.equal(escapeHtml('<img src=x onerror="alert(1)">'), '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
 
 const html=fs.readFileSync('deliverables/一起长大.html','utf8');
-for(const entry of ['dist/index.html','dist/studio.html'])assert.equal(fs.readFileSync(entry,'utf8'),html,`${entry} must also open without a server`);
+for(const entry of ['index.html','dist/index.html','dist/studio.html'])assert.equal(fs.readFileSync(entry,'utf8'),html,`${entry} must also open without a server`);
+assert.match(html,/<span id="siteLearn" aria-current="page">Learning to Learn<\/span>/);
+assert.match(html,/<a id="siteMaps" href="subject-maps.html">Maths &amp; English<\/a>/);
+assert(html.includes(fs.readFileSync('templates/site-nav.js','utf8')));
 assert.equal((html.match(/<script type="module">/g)||[]).length,1);
 assert.equal((html.match(/<script type="application\/json"/g)||[]).length,1);
 assert.equal((html.match(/<\/script>/g)||[]).length,2);

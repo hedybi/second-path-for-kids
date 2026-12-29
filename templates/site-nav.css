@@ -1,0 +1,59 @@
+/* Shared header. Each page supplies its own light or dark colour variables. */
+.site-header {
+  display:flex; align-items:center; gap:clamp(18px,3vw,48px);
+  padding:10px var(--gutter); min-height:60px;
+  background:var(--header); border-bottom:1px solid var(--line);
+}
+.site-header .brand {
+  display:flex; align-items:center; gap:10px; color:var(--text);
+  font-size:15px; line-height:1.3; font-weight:700; white-space:nowrap; text-decoration:none;
+}
+.site-header .brand svg { width:39px; height:39px; flex:none }
+.site-header .brand small { display:block; margin-top:2px; font-size:11px; font-weight:400; color:var(--muted) }
+.site-links { display:flex; align-items:stretch; gap:4px }
+.site-links > * {
+  display:flex; justify-content:center; align-items:center;
+  min-height:40px; padding:7px 15px; border-radius:9px;
+  color:var(--muted); text-decoration:none; white-space:nowrap; font-size:15px; font-weight:600;
+}
+.site-links > [aria-current=page] { color:var(--accent); background:var(--highlight); font-weight:750 }
+.site-links a:hover { color:var(--accent); background:var(--hover) }
+.preferences,.themes,.languages,.preferences button{display:flex;align-items:center}
+.preferences{gap:12px}
+.themes,.languages{gap:2px;background:var(--control);padding:3px;border-radius:9px}
+.preferences button{justify-content:center;gap:5px;min-height:30px;padding:4px 11px;border:0;border-radius:6px;background:transparent;font-size:12px;line-height:1.4;color:var(--muted);white-space:nowrap;font-weight:500}
+.preferences button:hover{background:var(--hover);color:var(--accent)}
+.preferences button[aria-pressed=true]{background:var(--pressed);color:var(--accent);font-weight:700}
+.site-header .preferences { margin-left:auto }
+@media (max-width:930px) {
+  .site-header { flex-wrap:wrap; gap:8px }
+  .site-links { order:3; flex-basis:100%; border-top:1px solid var(--line); padding-top:8px }
+  .site-links > * { flex:1; padding-inline:6px; font-size:14px }
+}
+@media (max-width:535px) {
+  .site-header { padding-inline:14px }
+  .site-header .brand { gap:6px; font-size:14px }
+  .site-header .brand svg { width:32px; height:32px }
+  .site-header .brand small { font-size:10px }
+  .site-header .themes span { display:none }
+  .site-header .preferences { gap:5px }
+  .site-header .preferences button { min-width:38px; min-height:39px; padding-inline:4px }
+}
+@media (max-width:410px) {
+  .site-header .brand { font-size:13px }
+  .site-header .brand svg { width:27px; height:27px }
+  .site-header .brand small { font-size:9px }
+  .site-links > * { font-size:13px }
+}
+@media (max-width:410px) {
+  .site-header:has(.themes) .brand span { white-space:normal; max-width:83px }
+  .site-header:has(.themes) .brand small { display:none }
+}
+@media (max-width:329px) {
+  .site-header { padding-inline:8px; gap:4px }
+  .site-header .preferences { gap:3px }
+  .site-header .preferences button { min-width:36px }
+}
+@media (pointer:coarse) {
+  .site-links > *, .site-header .preferences button { min-height:44px }
+}

@@ -4,8 +4,8 @@ import re
 root = Path(__file__).parent
 public = root / 'dist'
 html = (root / 'templates/studio.html').read_text()
-css = (public / 'studio.css').read_text()
-modules = ['data/activities.js', 'data/cases-en.js', 'data/cases-extra.js', 'data/learning-map-data.js', 'content.js', 'reports.js', 'learning-map.js', 'studio.js']
+css = (public / 'studio.css').read_text() + '\n' + (root / 'templates/site-nav.css').read_text()
+modules = ['data/activities.js', 'data/cases-en.js', 'data/cases-extra.js', 'data/learning-map-data.js', 'content.js', 'reports.js', 'learning-map.js', '../templates/site-nav.js', 'studio.js']
 parts = []
 for name in modules:
     code = (public / name).read_text()
