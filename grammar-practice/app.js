@@ -81,6 +81,7 @@ function openTopic(initial = false) {
 function selectLevel(index, redraw = false, restartCompleted = true) {
   level = index;
   swap = -1;
+  resetLesson();
   reviewing = null;
   const key = topic.id + "/" + levelIds[level];
   const data = readRound(topic, level);
@@ -250,28 +251,6 @@ function displaySettings() {
 }
 
 // A question and its worked example always come from the same shuffled card.
-function modelContent(card, index, review = false) {
-  const [source, answer] = card.example;
-  const showSource = !source.includes("___") && topic.id !== "end-punctuation";
-  const record = round.records[index];
-  const showBeTable = topic.id === beTopic && level === 0 &&
-    (review || record.hinted || record.attempts.length > 0);
-  const choices = !review && demoFor(topic, level, index);
-  const demo = choices && choices[swap];
-  const lab = !choices ? "" : `<button type="button" class="swap" data-action="swap">
-    ${t("Swap the sentence", "换个例子看变化")} ↻</button>`;
-  const second = demo ? `<div class="experiment" aria-live="polite"><b lang="en">${esc(demo[0])}</b>
-    ${lang === "zh" ? esc(demo[1]) : ""}</div>` : "";
-  return `<div class="example">
-      <div class="step">${t("Look first", "先看例句")}${lab}</div>
-      <strong lang="en">${showSource ? marked(source) + ' <span class="turn">→</span> ' : ""}${marked(answer)}</strong>
-      <p class="note">${esc(t(...card.note))}</p>
-      ${showBeTable ? `<div class="be-row"><span>I <b>am</b></span><span>He / She / It <b>is</b></span><span>You / We / They <b>are</b></span></div>
-        <small>${t("These are forms of be. Use them to say how or where someone is.", "这三个都是 be 动词，能说谁怎么样、在哪里。")}</small>` : ""}
-      ${second}
-    </div>`;
-}
-
 function renderTrail(cards) {
   const won = round.records.filter(r => r.solved).length;
   $("#trail").innerHTML = `<span>${t("Stars earned", "本关星星")} <b>${won} / ${cards.length}</b></span>
@@ -317,21 +296,25 @@ function practiceContent(cards) {
     attempted ? t("Try again", "再试一次") : t("A clue", "小提示");
   const guide = t("Pick an answer. Get it right to move on.", "选一个答案，做对了才能进入下一题哦！");
   const next = last ? t("See results", "查看结果") : t("Next question", "下一题");
-  return `${modelContent(card, index)}
+  const response = solved ? t(...card.why) : attempted ? correction(card,record.attempts.at(-1)) : t(...card.hint);
+  return `<div class="spread">${explainedExample(index,false)}
+    <section class="exercise" aria-labelledby="turn" tabindex="-1"><h3 id="turn"><span>2</span>${t("Your turn","轮到你啦")}</h3>
     <div id="prompt">
-      <p class="task"><b>${t("Your turn", "轮到你啦")}</b> ${esc(t(...card.ask))}</p>
-      <p class="stem" lang="en">${esc(card.text)}</p>
+      <p class="task">${esc(t(...card.ask))}</p>
+      ${questionLine(card,record)}
     </div>
     ${choiceButtons(card, index, record)}
     ${help ? `<div class="feedback ${solved ? "good" : ""}" tabindex="-1" role="status">
       <strong class="feedback-title">${message}</strong>
-      ${esc(t(...(solved ? card.why : card.hint)))}</div>` : `<p class="instruction">${guide}</p>`}
+      ${esc(response)}</div>` : `<p class="instruction">${guide}</p>`}
     <div class="actions">
       <div class="assist">
         ${!help ? `<button data-action="hint">${t("Hint", "给我提示")}</button>` : ""}
       </div>
       <button class="primary" data-action="next" ${solved ? "" : "disabled"}>${next} →</button>
-    </div>`;
+    </div>
+    ${solved?afterAnswer(card,index):""}
+    </section></div>`;
 }
 
 function nextTopic() {
@@ -363,7 +346,7 @@ function summaryContent(cards) {
       <h3>${t("Examples to revisit", "值得回看的例题")}</h3>
       ${review.map(i => `<button data-example="${i}" aria-expanded="${reviewing === i}"><b>${t("Puzzle", "第")} ${round.order.indexOf(i) + 1}${t("", " 题")} · </b>
         <span lang="en">${esc(cards[i].text)}</span> ${reviewing === i ? "−" : "+"}</button>
-        ${reviewing === i ? modelContent(cards[i], i, true) + `<p>${esc(t(...cards[i].why))}</p>` : ""}`).join("")}
+        ${reviewing === i ? explainedExample(i,true) + `<p>${esc(t(...cards[i].why))}</p>` : ""}`).join("")}
     </div>` : ""}
     <div class="actions">
       <button data-action="again">${replay}</button>
@@ -392,8 +375,10 @@ function render() {
     label = t("Round complete", "本轮完成");
     body = summaryContent(cards);
   }
+  activity.classList.toggle("playing",round.view==="practice");
   activity.innerHTML = `<div class="row"><h2 id="topic-name">${esc(t(...titleFor(topic, level)))}</h2>
-    <span class="label">${t(...levels[level].name)} · ${label}</span></div>${body}`;
+    <span class="label">${t(...levels[level].name)} · ${label}</span>
+    ${round.view==="practice"?`<button class="to-puzzle" data-action="to-puzzle">${t("Try the puzzle","去答题")} ↓</button>`:""}</div>${body}`;
   $("#save-status").textContent = saved ?
     t("Progress stays in this browser", "答题进度保存在此浏览器") :
     t("Storage unavailable. Progress lasts until you close or reload this page.", "浏览器无法存储，刷新或关闭页面后进度会丢失。");
@@ -416,6 +401,58 @@ activity.addEventListener("click", event => {
   const cards = topic.levels[level].cards;
   const current = round.order[round.index];
   const record = round.records[current];
+  const data = button.dataset;
+  const active = round.view==="practice" ? current : reviewing;
+  if (button.closest(".example") && active != null) {
+    let selector;
+    if (data.mode) {
+      coach.mode=data.mode;
+      selector="[data-mode="+data.mode+"]";
+    } else if (data.time) {
+      coach.time=data.time;
+      selector="[data-time="+data.time+"]";
+    } else if (data.model) {
+      coach.page=Number(data.model);
+      coach.recall=false;
+      swap=-1;
+      selector=`[data-model="${data.model}"]`;
+    } else if (action==="recall") {
+      coach.recall=!coach.recall;
+      selector=".recall";
+    } else if (action==="swap" && record) {
+      swap = (swap + 1) % demoFor(topic, level, current).length;
+      selector=".swap";
+    } else return;
+    const bringBack=button.classList.contains("to-model");
+    const opened=Array.from(all(".example details"),el=>el.open);
+    $(".example").outerHTML=explainedExample(active,round.view==="summary");
+    if(!data.time && !data.model) all(".example details").forEach((el,i)=>el.open=opened[i]);
+    const focus=$(".example "+selector);
+    focus.focus({preventScroll:true});
+    if(bringBack) $(".example").scrollIntoView({block:"start"});
+    return;
+  }
+  if(action==="to-puzzle" && record) {
+    $(".exercise").focus({preventScroll:true});
+    $(".exercise").scrollIntoView({block:"start"});
+    return;
+  }
+  if(data.clue!==undefined && record) {
+    const which=Number(data.clue);
+    coach.clue=coach.clue===which ? -1 : which;
+    all("[data-clue]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.clue)===coach.clue)));
+    const part=readPuzzle(cards[current])[coach.clue];
+    $("#clue-copy").textContent=part ? part[1] : t("Tap underlined words for a clue.","点点虚线上的词，找一找线索。");
+    return;
+  }
+  if(record?.solved && (data.cell!==undefined || data.compare!==undefined)) {
+    const key=data.cell!==undefined?"cell":"compare";
+    if(key==="cell") coach.cell=Number(data.cell);
+    else coach.explained=Number(data.compare);
+    $(".transfer").outerHTML=afterAnswer(cards[current],current);
+    $(`[data-${key}="${data[key]}"]`).focus({preventScroll:true});
+    return;
+  }
   if (option !== undefined && round.view === "practice" && !record.solved) {
     remember();
     const choices = cards[current].choices;
@@ -423,22 +460,19 @@ activity.addEventListener("click", event => {
   } else if (example !== undefined) {
     const id = Number(example);
     reviewing = reviewing === id ? null : id;
-  } else if (action === "swap") {
-    swap = (swap + 1) % demoFor(topic, level, current).length;
-    const el = $(".example");
-    el.outerHTML = modelContent(cards[current], current);
-    $(".swap").focus({ preventScroll: true });
-    return;
+    resetLesson();
   } else if (action === "hint" && record && !record.solved) {
     remember();
     record.hinted = true;
   } else if (action === "next") {
     advance(round);
     swap = -1;
+    resetLesson();
   } else if (action === "again") {
     const last = round.order.at(-1);
     round = newRound(cards, last);
     swap = -1;
+    resetLesson();
     reviewing = null;
     remember();
     write(prefix + topic.id + "/" + levelIds[level], JSON.stringify(round));
@@ -454,7 +488,10 @@ activity.addEventListener("click", event => {
     return;
   } else return;
   render();
-  focusActivity(option !== undefined || action === "hint");
+  if (example !== undefined) {
+    $(`[data-example="${example}"]`).focus({preventScroll:true});
+    if(reviewing!==null) $(".example").scrollIntoView({block:"start"});
+  } else focusActivity(option !== undefined || action === "hint");
 });
 
 $("#levels").addEventListener("click", event => {

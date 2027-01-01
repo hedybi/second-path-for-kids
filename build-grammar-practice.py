@@ -48,15 +48,31 @@ def build_demos():
     return json.dumps(demos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
+def build_guides():
+    guides = json.loads((source / "guides.json").read_text(encoding="utf-8"))
+    expected = {item.get("practice", item["node"]) for item in
+                json.loads((source / "catalog.json").read_text(encoding="utf-8"))} | {"yes-no"}
+    if set(guides) != expected:
+        raise ValueError("Missing or unknown quest guide")
+    for key, guide in guides.items():
+        if len(guide["levels"]) != 3 or any(len(level["examples"]) != 5 for level in guide["levels"]):
+            raise ValueError(f"Expected three levels of five worked examples in {key}")
+    return json.dumps(guides, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
 html = (source / "page.html").read_text(encoding="utf-8")
 html = html.replace("/* CATALOG */", build_catalog())
 html = html.replace("/* DEMOS */", build_demos())
+html = html.replace("/* GUIDES */", build_guides())
 parts = {
     "STYLES": source / "style.css",
+    "LESSON_STYLES": source / "teaching.css",
     "ENGINE": root / "skills/grammar-adventures/engine.js",
     "BANK": source / "bank.js",
     "LIBRARY": source / "library.js",
     "ROUNDS": source / "rounds.js",
+    "JUMPING": source / "jumping.js",
+    "TEACHING": source / "teaching.js",
     "APP": source / "app.js",
 }
 for name, path in parts.items():

@@ -6,9 +6,10 @@ const read = name => fs.readFileSync(name, "utf8");
 const html = read("grammar-practice.html");
 const scripts = [
   "skills/grammar-adventures/engine.js", "grammar-practice/bank.js",
-  "grammar-practice/library.js", "grammar-practice/rounds.js", "grammar-practice/app.js"
+  "grammar-practice/library.js", "grammar-practice/rounds.js",
+  "grammar-practice/jumping.js", "grammar-practice/teaching.js", "grammar-practice/app.js"
 ];
-for (const file of [...scripts, "grammar-practice/style.css"]) {
+for (const file of [...scripts, "grammar-practice/style.css", "grammar-practice/teaching.css"]) {
   assert(html.includes(read(file)), `Rebuild the practice page after changing ${file}`);
 }
 if (fs.existsSync("subject-maps/source.json")) {
@@ -220,3 +221,117 @@ console.log(`PASS: distinct answers across ${questions.size} pairs and ${swaps} 
 assert.equal(advanced, 380);
 console.log("PASS: 75 mapped topics + 1 extra, 8 integrated demos, 3 levels, 1,140 worked examples and 1,140 questions. All 380 hard pairs include clause cues.");
 console.log("PASS: shuffle boundaries, retries, hints, 4/5 threshold, review, resuming, invalid records and standalone files.");
+
+// Render the actual example and puzzle templates without a browser or external dependencies.
+const guideJSON = html.match(/<script id="guides" type="application\/json">(.+?)<\/script>/s)[1];
+assert.deepEqual(JSON.parse(guideJSON), JSON.parse(read("grammar-practice/guides.json")));
+const payload = {catalog:embedded, demos:demosJSON, guides:guideJSON};
+const ui = vm.runInNewContext(
+  scripts.slice(0,-1).map(read).join("\n") + "\n" +
+  app.slice(0,app.indexOf("function readRound(")) +
+  app.slice(app.indexOf("function choiceButtons("), app.indexOf("function nextTopic(")) + `
+  ({
+    guides, compareModels, isJumping, coach, exampleLine, timeIds, resetLesson,
+    start(id,tier,language) {
+      topic=topics.find(t=>t.id===id);
+      level=tier;
+      lang=language;
+      round=newRound(topic.levels[tier].cards);
+      return round;
+    },
+    show(slot) {
+      resetLesson();
+      round.index=round.order.indexOf(slot);
+      return topic.levels[level].cards[slot];
+    },
+    example: (slot,review=false)=>explainedExample(slot,review),
+    render: ()=>practiceContent(topic.levels[level].cards),
+    story: ()=>jumpingStories()[coach.time],
+  })`, {
+    document:{getElementById:id=>({textContent:payload[id]}),querySelector:()=>null},
+    location:{search:"?lang=zh"}, URLSearchParams
+  }
+);
+let comparisonCount=0, illustrated=0;
+assert.deepEqual(Object.keys(ui.guides).sort(),Array.from(topics,t=>t.id).sort());
+for (const item of topics) {
+  const guide=ui.guides[item.id];
+  bilingual(guide.question);
+  bilingual(guide.answer);
+  assert.equal(guide.levels.length,3);
+  for(const [tier,{cards}] of item.levels.entries()) {
+    const lesson=guide.levels[tier];
+    bilingual(lesson.look);
+    assert.equal(lesson.examples.length,5);
+    for (const language of [0,1]) {
+      assert.equal(new Set(lesson.examples.map(e=>e[2][language])).size,5,
+        "Each worked example needs a distinct explanation in "+item.id+"/"+tier);
+    }
+    for(const language of ["zh","en"]) {
+      const session=ui.start(item.id,tier,language);
+      for (const [slot,card] of cards.entries()) {
+        const where=[item.id,tier,slot,language].join("/");
+        ui.show(slot);
+        const [model,caption,explanation]=lesson.examples[slot];
+        assert.equal(model,card.example[1],where);
+        assert.match(caption,/[\u3400-\u9fff]/u,where);
+        bilingual(explanation);
+        const answer=card.choices[0];
+        const before=JSON.stringify(session);
+        for (const mode of ["brief","steps","deep"]) {
+          ui.coach.mode=mode;
+          const view=ui.render();
+          assert(!/undefined|NaN|\[object Object\]/.test(view),where);
+          assert.match(view,/data-clue="0"/,where);
+          assert.match(view,/data-action="next" disabled/,where);
+          assert.equal(view.includes('class="method"'),mode!=="brief",where);
+          assert.equal(view.includes('class="contrast"'),mode==="deep",where);
+          assert(!view.includes('class="transfer"'),where);
+        }
+        if(ui.isJumping(card)) {
+          illustrated++;
+          for (const time of ui.timeIds) {
+            ui.coach.time=time;
+            const story=ui.story();
+            assert.equal(story.steps.length,3);
+            assert(!containsAnswer("He "+story.verb+" "+story.when,answer));
+            assert(ui.example(slot).includes('data-view="'+time+'"'));
+          }
+        } else {
+          const options=ui.compareModels(cards,slot);
+          assert.equal(options[0],slot);
+          assert(options.length>=2 && options.length<=4,where);
+          for (const [page,i] of options.entries()) {
+            ui.coach.page=page;
+            ui.coach.recall=page%2===1;
+            const view=ui.example(slot);
+            assert.match(view,/class="recall"/,where);
+            assert(view.includes('data-model="'+page+'" aria-pressed="true"'),where);
+            assert(!/undefined|NaN|\[object Object\]/.test(view),where);
+            assert(!containsAnswer(ui.exampleLine(cards[i]).replace(/[\[\]]/g,""),answer),where);
+            if(/[a-z0-9]/i.test(answer)){
+              const [,translation,why]=lesson.examples[i];
+              const locale=language==="zh"?1:0;
+              for (const note of [translation,why[locale],lesson.look[locale],guide.answer[locale]]) {
+                assert(!containsAnswer(note,answer),where+" gives away "+answer+" in "+note);
+              }
+            }
+            if(language==="zh" && i!==slot) comparisonCount++;
+          }
+        }
+        assert.equal(JSON.stringify(session),before,where);
+        const wrong=card.choices[1];
+        session.records[slot]=GrammarEngine.answer(session.records[slot],wrong,answer);
+        assert.match(ui.render(),/data-action="next" disabled/,where);
+        session.records[slot]=GrammarEngine.answer(session.records[slot],answer,answer);
+        const solved=ui.render();
+        assert(!solved.includes('data-action="next" disabled'),where);
+        assert.match(solved,/class="transfer"/,where);
+        assert(!solved.includes('class="blank"') && !solved.includes('undefined'),where);
+        assert.match(ui.example(slot,true),/<details/,where);
+      }
+    }
+  }
+}
+assert.equal(illustrated,2);
+console.log(`PASS: bilingual teaching and review for all 1,140 cards in 3 reading modes, ${comparisonCount} safe comparisons and four illustrated time views.`);

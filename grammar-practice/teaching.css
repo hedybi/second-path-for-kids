@@ -1,0 +1,185 @@
+/* The picker keeps its shelf. During a quest, put the controls above two reading panels. */
+.layout:not([hidden]) {display:block}
+.layout > aside {display:flex; flex-wrap:wrap; padding:0; align-items:center; gap:10px 14px; margin-bottom:13px}
+.layout > aside h2,.layout #age-note {margin:0}
+.layout #levels {display:flex;gap:6px}
+.layout #levels button {min-height:42px;display:flex;align-items:baseline;gap:6px;padding:10px 12px;font-size:14px}
+.layout #levels small {margin:0;font-size:12px}
+.layout #age-note {max-width:222px}
+.layout #trail {display:flex;align-items:center;gap:12px; margin:0 0 0 auto; padding:0; border:0;background:transparent}
+.layout .stars {margin:0;gap:4px}
+.layout .stars i {font-size:23px}
+.layout #trail > span {gap:8px}
+main:has(.playing):has(.layout:not([hidden])) .banner {margin:15px 0 12px;min-height:106px;padding:18px 27px}
+main:has(.playing):has(.layout:not([hidden])) h1 {font-size:clamp(24px,2.5vw,32px)}
+main:has(.playing) .bunny {width:208px}
+#activity.playing {padding:0;background:transparent;border:0;box-shadow:none}
+.playing>.row {margin:19px 0 14px;gap:10px}
+.to-puzzle {display:none}
+.exercise:focus {outline:none}
+.exercise:focus-visible {outline:2px solid var(--plum)}
+.stem mark {background:var(--mint);color:var(--green);border-radius:4px}
+.spread {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:18px}
+#activity .example,.exercise {min-width:0;background:var(--paper);border:1px solid var(--border);border-radius:23px;margin:0;padding:22px;box-shadow:var(--shadow);scroll-margin-top:16px}
+.exercise {position:sticky;top:12px}
+@media(max-height:820px){.exercise {position:static}}
+.lesson-head,.spread h3,.review-list .example h3,.model-tabs,.reading,.four,.pieces,.time-tabs,.reflect {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lesson-head {justify-content:space-between;margin-bottom:15px}
+.example h3,.exercise h3 {font-size:20px;line-height:1.4;margin:0;color:var(--ink)}
+.exercise h3 {margin:4px 0 17px}
+.example h3 span,.exercise h3 span {color:var(--green);background:var(--mint);width:31px;height:31px;line-height:31px;text-align:center;border-radius:10px;font-size:16px;font-weight:800}
+.exercise h3 span {color:var(--plum);background:var(--purple)}
+.reading {background:var(--quiet);border-radius:12px;gap:2px;padding:3px}
+#activity .reading button {font-size:13px;min-height:34px;border-radius:10px;padding:6px 10px;background:transparent;border:1px solid transparent;color:var(--secondary)}
+#activity .reading [aria-pressed=true] {background:var(--paper);color:var(--green);border-color:var(--border);font-weight:800}
+.model-tabs,.time-tabs {margin:0 0 12px;gap:6px}
+#activity :is(.model-tabs,.time-tabs) button {min-height:41px;flex:1 1 auto;padding:8px 7px;color:var(--ocean);background:var(--blue);border:1px solid transparent;border-radius:11px;font-size:14px;text-align:center;font-weight:730}
+#activity :is(.model-tabs,.time-tabs) button:nth-child(2){color:var(--rust);background:var(--gold)}
+#activity :is(.model-tabs,.time-tabs) button:nth-child(3){color:var(--berry);background:var(--pink)}
+#activity :is(.model-tabs,.time-tabs) button:nth-child(4){color:var(--plum);background:var(--purple)}
+#activity :is(.model-tabs,.time-tabs,.four,.reflect) button[aria-pressed=true] {background:var(--action);color:var(--on-action);border-color:transparent}
+#activity :is(.model-tabs,.time-tabs) button:hover {border-color:currentColor}
+.scene {display:flex;gap:14px;align-items:center;background:var(--quiet);padding:16px 17px;border-radius:16px}
+.scene>div:last-child {min-width:0;flex:1}
+.scene b,.method b,.contrast h4,.pair b {color:var(--green)}
+.scene b {font-size:14px}
+.scene p,.example .note,.short-note,.try {font-size:15px;color:var(--secondary);margin:6px 0 0}
+.try {margin:0 0 12px}
+.scene strong {font-size:clamp(19px,1.9vw,24px);font-weight:790;line-height:1.5;margin:1px 0 4px}
+.clock {color:var(--ocean)}
+.source {font-size:17px;color:var(--secondary);font-weight:600;margin-bottom:5px}
+.source span {color:var(--green)}
+.mini {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;width:26px;height:26px;display:block}
+.glyph {align-self:flex-start;color:var(--green);background:var(--mint);border-radius:14px;display:grid;place-items:center;width:45px;height:45px;flex:none}
+#scene-pic {width:27%;max-width:145px;flex:none}
+#scene-pic>g{display:none}
+[data-view=then] #scene-pic .at8,[data-view=then] #scene-pic .single,
+[data-view=past] #scene-pic .memory,[data-view=now] #scene-pic .single,
+[data-view=now] #scene-pic .sun,[data-view=routine] #scene-pic .daily{display:block}
+.method {padding:0;margin:5px 0 0;list-style:none;counter-reset:step}
+.method li {display:flex;align-items:flex-start;gap:12px;padding:14px 0;counter-increment:step}
+.method li+li {border-top:1px dashed var(--border)}
+.method li::before {content:counter(step);font-weight:800;font-size:14px;flex:none;width:29px;line-height:29px;text-align:center;border-radius:50%;color:var(--ocean);background:var(--blue)}
+.method li:nth-child(2)::before {color:var(--rust);background:var(--gold)}
+.method li:nth-child(3)::before {color:var(--green);background:var(--mint)}
+.method li>div {min-width:0;flex:1}
+#activity h4 {margin:0;font-size:17px;line-height:1.45;font-weight:760}
+.method p,.extra,.contrast p,.transfer p,.short-note {margin:5px 0 0;font-size:15px;line-height:1.62;color:var(--secondary)}
+.method small {display:block;margin-top:6px;font-size:13px}
+#activity .recall {display:block;width:100%;font-size:17px;line-height:1.45;text-align:left;padding:10px 12px;border:1px dashed var(--green);color:var(--ink);border-radius:10px;overflow-wrap:anywhere}
+.contrast {color:var(--green);background:var(--mint);padding:14px 16px;border-radius:15px;margin:6px 0 10px}
+.contrast b {display:block;font-size:17px;line-height:1.55;color:var(--green);font-weight:750}
+.contrast p {color:var(--ink);margin:7px 0 0}
+#activity .contrast mark {color:var(--green);background:var(--paper);box-shadow:0 0 0 2px var(--paper)}
+#activity .to-model {margin-top:10px;padding:6px 10px;color:var(--green);border:0;min-height:36px;font-size:14px}
+.example details+details {border-top:1px solid var(--border)}
+.example summary {cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;color:var(--green);font-weight:710;font-size:15px;padding:12px 0}
+.example summary::-webkit-details-marker {display:none}
+.example summary::after {content:"+";font-size:19px;line-height:19px}
+.example details[open] summary::after {content:"−"}
+.example summary:focus-visible {outline:2px solid var(--green);outline-offset:2px}
+.extra {margin:0 0 12px}
+.extra p+p {margin-top:8px}
+.pair {display:flex;align-items:flex-start;gap:15px;margin:9px 0}
+.pair b {max-width:40%;flex:none}
+.pieces>span {font-weight:670;color:var(--ink);background:var(--quiet);padding:3px 8px;border-radius:7px}
+.pieces>span:has(mark) {background:var(--mint);color:var(--green)}
+.pieces>span {overflow-wrap:anywhere}
+.extra .pieces+p,.extra .pair+.pieces {margin-top:10px}
+.example .pair b {overflow-wrap:anywhere}
+.more-demo {margin-top:8px}
+#activity .more-demo .swap {font-size:14px;min-height:39px;text-align:center}
+.example .be-row {margin:10px 0}
+.exercise .task {margin-top:0}
+.puzzle {background:color-mix(in srgb,var(--purple) 55%,var(--paper));border-radius:15px;padding:14px 17px;margin:14px 0 16px}
+.exercise .stem {margin:0;font-size:clamp(20px,2vw,24px);line-height:1.65}
+.stem+p {font-size:15px;color:var(--secondary);margin-top:7px}
+button[data-clue] {position:relative;display:inline;white-space:normal;overflow-wrap:anywhere;font:inherit;font-weight:inherit;line-height:1.37;letter-spacing:inherit;min-height:0;background:transparent;border:none;padding:0;text-align:left;color:inherit;border-bottom:2px dashed var(--plum);border-radius:0}
+button[data-clue][aria-pressed=true],button[data-clue]:hover {color:var(--plum);background:var(--purple)}
+.blank {color:var(--plum)}
+.clue {font-size:14px;color:var(--plum);border-top:1px solid color-mix(in srgb,var(--plum) 15%, transparent);padding-top:9px;margin-top:10px;font-weight:590}
+.exercise .choice {font-size:17px;line-height:1.42;padding:11px 14px;font-weight:650}
+.exercise .marks .choice {font-size:26px}
+.exercise .choices.short .choice {padding:9px 4px;min-height:54px;font-size:18px}
+.exercise .feedback {line-height:1.6}
+.exercise .instruction {margin:14px 0;color:var(--secondary)}
+.transfer {margin-top:19px;border-top:1px solid var(--border);padding-top:17px}
+.four,.reflect {margin:12px 0}
+.four {display:grid;grid-template-columns:1fr 1fr}
+.four button {font-size:17px;min-width:0;padding:10px}
+.four small {font-size:13px;display:block;font-weight:500;margin-bottom:3px}
+.reflect button {padding:7px;flex:1;min-height:41px}
+.transfer>div:last-child {border-radius:12px;background:var(--quiet);padding:14px}
+.transfer>div>b {font-size:18px}
+.transfer mark {background:var(--mint);color:var(--green);border-radius:4px}
+.review-list>.example {max-width:740px}
+@media(max-width:1090px) {
+  .layout #age-note {display:none}
+  .spread {gap:12px}
+  #activity .example,.exercise {padding:17px}
+  .glyph {width:34px;height:34px;border-radius:10px}
+  .mini {width:20px;height:20px}
+  .scene {padding:14px;gap:10px}
+  .layout #levels button {padding:9px 10px}
+  .exercise .choices.short .choice {font-size:16px;gap:5px}
+  .choices.short .choice b {width:21px;height:21px;font-size:12px}
+  #activity .reading button {padding:5px 7px}
+}
+@media(max-width:915px) {
+  .layout #trail>span {font-size:13px}
+  .layout #level-heading {display:none}
+  .layout #levels button {font-size:13px;padding:9px 7px}
+  .layout .stars i {font-size:17px}
+  .layout #trail {gap:7px}
+  #activity :is(.model-tabs,.time-tabs) button {font-size:13px}
+  #activity .method li {gap:8px}
+  #activity .method li::before {width:24px;line-height:24px}
+  .exercise .choices.short b:not(.correct b,.wrong b) {display:none}
+  .glyph {display:none}
+}
+@media(max-width:775px){
+  .playing>.row {flex-wrap:wrap}
+  .playing>.row h2 {flex-basis:100%}
+  #activity .to-puzzle {display:block;padding:6px 12px;min-height:36px;color:var(--plum);background:var(--purple);border:none;font-size:14px}
+  .spread{grid-template-columns:1fr}
+  .exercise {position:static}
+  .layout>aside {display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+  .layout #levels {grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .layout #level-heading {display:block;margin:0}
+  .layout #trail {grid-column:2;justify-content:flex-end;flex-wrap:wrap}
+  .layout #levels button {justify-content:center;align-items:center;flex-wrap:wrap;gap:3px 7px;padding:9px 3px;min-height:44px}
+  .layout #levels small:lang(en) {font-size:11px}
+  #activity .example,.exercise {padding:16px;border-radius:19px}
+  #activity .example h3,.exercise h3 {font-size:18px}
+  .example h3 span,.exercise h3 span {width:27px;height:27px;line-height:27px;font-size:14px}
+  .playing>.row {margin:14px 0 10px}
+  .exercise .stem {font-size:20px}
+  .example .scene strong {font-size:20px}
+  .example .scene,.puzzle {padding:13px}
+  main:has(.playing):has(.layout:not([hidden])) .banner {min-height:87px;padding:13px 15px;margin:10px 0}
+  main:has(.playing) .bunny {width:155px;right:4px}
+  .exercise h3 {margin-bottom:12px}
+}
+@media(max-width:480px){
+  main:has(.playing) .bunny {width:119px;right:0}
+  main:has(.playing):has(.layout:not([hidden])) h1{font-size:21px}
+  .scene {display:flow-root;min-height:87px}
+  #scene-pic {float:right;width:27%;margin:0 0 6px 10px}
+  .lesson-head {gap:6px;margin-bottom:11px}
+  .reading {gap:0}
+  #activity .reading button {padding:5px 6px;font-size:12px}
+  #activity .example h3,.exercise h3 {font-size:16px;gap:6px}
+  #activity h4 {font-size:16px}
+  #activity .example,.exercise {padding:13px}
+  .contrast {padding:12px}
+  .example .scene strong {font-size:18px}
+  .method li {padding:12px 0}
+  .method p,.contrast p,.extra {font-size:15px}
+  .time-tabs,.model-tabs:has(button:nth-child(4)) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #activity :is(.model-tabs,.time-tabs) button {min-height:39px;font-size:13px}
+  .layout #levels button {flex-direction:column}
+  .four button {font-size:15px}
+  .layout #trail > span {font-size:12px;gap:4px}
+  .layout .stars {gap:1px}
+  .layout .stars i {font-size:15px}
+}

@@ -76,9 +76,14 @@ From the [English map](https://hedybi.github.io/second-path-for-kids/subject-map
 
 Each puzzle has its own worked example on the same skill and level. The example uses a different situation and keeps the correct choice out of the worked sentence. In [Connecting sentences](https://hedybi.github.io/second-path-for-kids/grammar-practice.html?lang=en#mt_4-vfMgmCVB/medium), a child might see “The sky was dark. **However**, it did not rain.” and then `We washed the apples. ___ we sliced them.` Ask how the second action relates to the first. The clue and explanation appear separately.
 
+**Explore** opens by default. Read the example, find the clue and talk through why the highlighted words work. Try saying the missing words aloud, then tap the line to check. Open the sentence breakdown or the question underneath for extra help. **Steps** keeps the guided explanation and **Short** gives a quick reminder. Switch examples or languages without changing the puzzle. Chinese mode includes a short explanation of what the sentence means.
+
+Try the [tenses quest on Medium](https://hedybi.github.io/second-path-for-kids/grammar-practice.html?lang=en#mt_enj1sMcfOT/medium). One of the five puzzles pairs a sentence about a laughing group with an illustrated example about a jumping bunny. Tap the time buttons to compare a habit, an action happening now, a past event and an action in progress yesterday. After solving the puzzle, change the people and the time to see which verb changes.
+
 In [am, is or are](https://hedybi.github.io/second-path-for-kids/grammar-practice.html?lang=en#mt_ay0qkGj0jg/easy), the child can try first. The matching table appears after a hint or an attempt. Some punctuation puzzles ask where a mark belongs within a phrase.
 
-- **Earn a star** by solving a puzzle. A wrong answer gives a clue and another try. Solve it to unlock the next puzzle and see the explanation.
+- **Try the puzzle** jumps past the example on a small screen. Tap underlined words for reading clues. Exploring the example or those words does not record an attempt. The **Hint** button counts as help.
+- **Earn a star** by solving a puzzle. A wrong answer gives a clue and another try. Solve it to unlock the next puzzle and see the explanation. Compare the answer choices or explore the time grid without losing your star.
 - **Collect five stars** to finish. The result also counts first tries without hints and lets you revisit tricky examples. Four or five independent answers unlock an invitation to try the next level. Children can choose any level at any time.
 - **Continue** a recent unfinished quest in the same browser. The game saves question order, choices and attempts separately by topic and difficulty. Clearing site data removes that progress. The game also runs offline, with no account, backend or AI calls.
 
@@ -96,7 +101,7 @@ The age ranges below are rough guides. Start wherever the child feels comfortabl
 
 **Coverage.** All 75 Grammar & Punctuation topics in the imported Marble snapshot are represented, including wh-questions under *Question Words*. Yes/no questions have an extra quest. Each of the 76 quests has three levels and five example–question pairs per level, for **1,140 worked examples and 1,140 questions**. Each new round shuffles the same five pairs and their answer choices in the browser. Hard puzzles include clauses.
 
-Second Path created the examples, exercises, groupings and levels. Topic counts describe coverage of the map. Stars record completed puzzles and give no formal assessment of mastery.
+Second Path created the examples, Chinese reading notes, explanations, exercises, groupings and levels. Marble supplies the skill framework. Topic counts describe coverage of the map. Stars record completed puzzles and give no formal assessment of mastery.
 
 ### Comparison coverage
 
@@ -136,6 +141,7 @@ The two main tools and the Grammar Quest page each have an HTML entry point at t
 | `page.html`, `style.css`, `app.js`, `source.json`, `zh.json` | Map template, presentation, topic data and translations |
 | `shanghai.*`, `audit.*`, `bnu2024.json` | Shanghai and BNU comparison sources |
 | `grammar-practice.html`, `grammar-practice/` | Self-contained Grammar Quest and editable sources. Edit `catalog.json`, the eight `.lesson` files and `bank.js` to maintain topic mappings, worked examples and questions. |
+| `grammar-practice/guides.json`, `teaching.js`, `teaching.css`, `jumping.js` | Bilingual teaching notes, sentence comparisons, interactive explanations and the illustrated time example |
 | `build-grammar-practice.py`, `check-grammar-practice.mjs` | Bundle and check the graded practice page |
 | `skills/grammar-adventures/` | Editable lessons, generated game pages, documentation and the shared scoring engine |
 | `build-subject-maps.py`, `check-subject-maps.mjs` | Build and check the public map |
@@ -181,7 +187,9 @@ Keep `grammar-practice.html` next to `subject-maps.html` to follow links between
 
 A row such as `He [is/are/am] happy. || I [am] ready.` puts the puzzle first in the source and the worked example second. The learner sees the example first. The first option is correct in the source. Brackets in the example mark its teaching focus. Use `::` for a bilingual hint and `<<` for previous choices in their original order if editing an existing answer set. A line starting with `+ ` adds a child-facing tip after the level rule or an explanation after a specific example. A line starting with `! ` adds feedback for a solved puzzle. Run `node check-grammar-practice.mjs` after rebuilding to check for repeated answers in examples and sentence swaps, as well as saved progress.
 
-The build embeds the scoring engine, paired examples, questions and interface in one HTML file. It reads sentence variants from `skills/grammar-adventures/lessons.json` and includes subject–verb examples in `build-grammar-practice.py`.
+When changing an example, update the matching topic, level and position in `grammar-practice/guides.json`. Each example stores the highlighted English model, its Chinese reading note and a pair of explanations in English and Chinese. Keep the English model, including its square brackets, in sync with the lesson. The practice checks render all three reading modes in both languages, test answer gating and review, and check the comparison sentences against the current answer.
+
+The build embeds the scoring engine, guides, illustrations, paired examples, questions and interface in one HTML file. It reads sentence variants from `skills/grammar-adventures/lessons.json` and includes subject–verb examples in `build-grammar-practice.py`.
 
 If you change a Grammar Adventures game, follow the [grammar build instructions](skills/grammar-adventures/README.md#maintain) to regenerate the shared game, standalone pages, guides and question bank together. Opening the prebuilt activities requires only a browser.
 
