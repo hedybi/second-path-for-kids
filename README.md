@@ -237,3 +237,5 @@ This project is based on [Marble Skill Taxonomy v1](https://github.com/withmarbl
 See [NOTICE.md](NOTICE.md). Generated HTML contains both code and separately licensed data and content; the MIT license does not apply to every included material. The Shanghai comparison provides brief summaries, editorial interpretations and source links, not entire textbooks.
 
 **Design and maintenance: Lianghuan Bi(Hedy Bi)**
+
+[OpenAI Codex](https://openai.com/codex/) assisted with the documentation. [View all contributors](https://github.com/hedybi/second-path-for-kids/graphs/contributors).
